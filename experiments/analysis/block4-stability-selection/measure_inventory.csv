@@ -1,0 +1,7 @@
+measure,reference,perturbation,settings,definition,reference_included
+Canonical weight agreement,U,weights,5,A_U=sum_alpha I[g_U(alpha)=g_U(.70)],yes
+Five-seed weight agreement,F,weights,5,A_F=sum_alpha I[g_F(alpha)=g_F(.70)],yes
+Seed agreement,U,partition seeds,5,B_U=sum_seed I[g_seed(.70)=g_U(.70)],"yes, seed42"
+Seed rank correlation/displacement,U,four alternative seeds,4,"Spearman(rank_seed,rank_U); mean/max absolute displacement",reference excluded
+U versus F,U,aggregation,1,rank correlation/displacement and label changes,not a count grid
+Endpoint ablation,H,component removal,2,alpha=0 or 1 versus H(.70),no

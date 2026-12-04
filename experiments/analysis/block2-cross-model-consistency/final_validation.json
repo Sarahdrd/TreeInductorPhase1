@@ -1,0 +1,17 @@
+{
+  "independent_rank_formula": true,
+  "independent_p_formula": true,
+  "all_family_indices_match": true,
+  "strata_sizes": [
+    6,
+    6,
+    5
+  ],
+  "figures_visually_inspected": true,
+  "labels_preserved": true,
+  "optimal_tree_section_unchanged": true,
+  "brace_balance": true,
+  "latex_compiled": false,
+  "latex_reason": "No compiler/MDPI class available",
+  "models_fitted": 0
+}

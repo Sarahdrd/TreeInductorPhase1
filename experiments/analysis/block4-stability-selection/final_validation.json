@@ -1,0 +1,11 @@
+{
+  "reference_included": true,
+  "counts_verified": true,
+  "canonical_counts_updated": true,
+  "F_counts_preserved": true,
+  "sonar_U": 2,
+  "sonar_F": 4,
+  "latex_braces_balanced": true,
+  "compiled": false,
+  "training_runs": 0
+}

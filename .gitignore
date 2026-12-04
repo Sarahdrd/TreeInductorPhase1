@@ -70,3 +70,15 @@ Thumbs.db
 /experiments/repository_review/*.ipynb
 
 # Retain all scientific source, frozen metadata, saved benchmark splits and reports.
+
+# Local publication preparation and disposable numerical outputs
+/experiments/repository_publication/
+/reproduction-output*/
+/experiments/reproduction/__pycache__/
+# Local manuscripts and revision evidence are not publication entry points.
+/experiments/manuscript-v4.tex
+/experiments/BLOCK*_REPORT.md
+# Do not ignore experiments/reproduction inputs or saved split archives.
+# Required public reproduction inputs override legacy local CSV exclusions.
+!/experiments/reproduction/**/*.csv
+!/experiments/reproduction/*.csv

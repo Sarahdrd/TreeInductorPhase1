@@ -1,0 +1,11 @@
+path,exists,git_status,purpose
+experiments/requirements.txt,True,tracked,analysis/evaluation provenance input
+experiments/configs/environment_ripper_ready.json,True,tracked,analysis/evaluation provenance input
+experiments/configs/dataset_manifest.json,True,tracked,analysis/evaluation provenance input
+experiments/analysis/block3-five-seed-v1/unified_seed42.csv,True,tracked,analysis/evaluation provenance input
+experiments/analysis/block3-five-seed-v1/five_seed_primary.csv,True,tracked,analysis/evaluation provenance input
+results/new_characterization_experiments/tables/dataset_experimental_profile.csv,True,ignored,analysis/evaluation provenance input
+results/new_characterization_experiments/tables/cv_partitions.csv,True,ignored,analysis/evaluation provenance input
+experiments/results/official/revision2-five-seed-v1/block2b-five-seed/run.json,True,ignored,analysis/evaluation provenance input
+experiments/analysis/blocks1-2-corrective-audit/compact_cross_model_inputs.csv,True,untracked,numerical reconstruction only
+experiments/analysis/block2-cross-model-consistency/plot_unified.py,True,untracked,analysis/evaluation provenance input

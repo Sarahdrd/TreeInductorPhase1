@@ -1,0 +1,1386 @@
+%=================================================================
+\documentclass[make,article,submit,pdftex,moreauthors]{Definitions/mdpi}
+\usepackage{float}
+\usepackage{soul}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{makecell}
+\usepackage{url}
+\usepackage{makecell}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usepackage{placeins}
+\usepackage{xcolor}
+
+\newif\ifrevision
+\revisiontrue
+%\revisionfalse
+
+\newcommand{\revised}[1]{%
+    \ifrevision
+        {\color{blue!80!black}#1}%
+    \else 
+        #1%
+    \fi  
+}
+
+\newcolumntype{L}[1]{>{\vspace{0pt}\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\vspace{0pt}\raggedright\arraybackslash}X}
+
+
+\newcommand{\revise}[2]{%
+    {\color{red}\textbf{#1}} $\leftarrow$ {\color{gray}{\textit{#2}}}%
+}
+
+\newcommand{\comment}[1]{%
+    \noindent
+    {\color{blue} $\bigstar$~\textit{#1}}%
+}
+%\documentclass[preprints,article,submit,pdftex,moreauthors]{Definitions/mdpi} 
+% For posting an early version of this manuscript as a preprint, you may use "preprints" as the journal. Changing "submit" to "accept" before posting will remove line numbers.
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1} 
+\makeatletter 
+\setcounter{page}{\@firstpage} 
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+%\externaleditor{Firstname Lastname} % More than 1 editor, please add `` and '' before the last editor name
+\datereceived{ } 
+\daterevised{ } % Comment out if no revised date
+\dateaccepted{ } 
+\datepublished{ } 
+%\datecorrected{} % For corrected papers: "Corrected: XXX" date in the original paper.
+%\dateretracted{} % For retracted papers: "Retracted: XXX" date in the original paper.
+\hreflink{https://doi.org/} % If needed use \linebreak
+%\doinum{}
+%\pdfoutput=1 % Uncommented for upload to arXiv.org
+%\CorrStatement{yes}  % For updates
+%\longauthorlist{yes} % For many authors that exceed the left citation part
+%\IsAssociation{yes} % For association journals
+%=================================================================
+%\Title{Predictive Difficulty Characterization for Cross-Dataset Evaluation of Decision Tree Induction Strategies}
+\Title{A Predictive-Difficulty-Based Stratification of Classification Datasets for Evaluating Decision Tree Induction Strategies}
+\TitleCitation{A Predictive-Difficulty-Based Stratification of Classification Datasets for Evaluating Decision Tree Induction Strategies}
+\newcommand{\orcidauthorA}{0009-0009-7848-1346}
+\newcommand{\orcidauthorB}{0000-0003-3408-2166}
+
+\Author{Sarah Dorado-Romo\orcidA{} and José Carlos Ortiz-Bayliss*\orcidB{}}
+%\longauthorlist{yes}
+\AuthorNames{Sarah Dorado-Romo and José Carlos Ortiz-Bayliss}
+\AuthorCitation{Dorado-Romo, S.; Ortiz-Bayliss, J.~C.}
+\address[1]{%
+    \quad Tecnologico de Monterrey, School of Engineering and Sciences
+}
+\corres{Correspondence: jcobayliss@tec.mx (J.~C.~O-B)}
+
+\abstract{Evaluating decision tree induction strategies across heterogeneous datasets requires benchmarks that span a range of predictive difficulty. We present an empirical methodology for grouping datasets into Easy, Intermediate, and Hard subsets using a score that combines normalized baseline predictive error and cross-validation variability; baseline disagreement and computational burden are reported as complementary dimensions. Of 20 classification datasets, 17 met the eligibility criteria under a common evaluation protocol. Mean baseline macro-F1 decreased from 0.922 (Easy) to 0.780 (Intermediate) and 0.513 (Hard), an expected internal consistency check because the score includes the error of these same baselines. The ranking agreed closely across cross-validation seeds and score weights, but membership changed near the Intermediate--Hard boundary: Sonar retained its Hard label in only one of five seeds and one of five weightings. A chance-corrected error preserved four of the five Hard assignments, and \revised{rankings reconstructed from verified unified seed-42 SVM-RBF and RIPPER evaluations were strongly correlated with canonical U (Spearman's $\rho = 0.951$ and $0.956$)}. Across strata, tree regularization produced no meaningful mean gain, \revised{while depth-two solver comparisons illustrated a tendency toward smaller gains on Easy datasets, within the dataset-level variability of this pool}. The procedure makes the difficulty composition of a benchmark pool explicit.}
+
+\keyword{Decision trees; Automated decision tree induction; Dataset difficulty; Cross-dataset evaluation}
+
+\begin{document}
+
+\section{Introduction}
+\label{sec:Introduction}
+
+Decision tree induction is a widely used supervised learning approach because it is interpretable, computationally inexpensive, and can model nonlinear relationships. Representative induction algorithms include CART~\cite{breiman1984classification}, C4.5~\cite{quinlan1993c45}, C5.0~\cite{rulequest2024c50}, and rpart~\cite{therneau2026rpart}. In this work, we focus specifically on supervised classification and on decision tree induction strategies for tabular classification problems. Rather than studying regression trees or arbitrary classifier families, we focus on how classification-tree induction behaves across different datasets and induction configurations.
+
+A tree-induction strategy's performance depends strongly on the characteristics of the dataset on which it is evaluated. Some classification problems can be effectively addressed by a broad range of decision tree configurations, whereas others yield lower predictive performance or greater variability across validation folds. Consequently, treating all benchmark datasets as equally challenging can obscure important differences when comparing or optimizing induction strategies. This matters especially in cross-dataset optimization, where the composition of the training pool can shape which strategies are considered robust and ultimately affect their ability to generalize to unseen datasets. The machine-learning literature has studied dataset difficulty from different perspectives.
+
+Early work on classification complexity introduced measures describing properties such as class overlap and decision-boundary geometry~\cite{ho2002complexity}. Subsequent studies have expanded this view with families of data-complexity measures tied to feature overlap, linearity, neighborhood structure, dimensionality, and class imbalance~\cite{lorena2019complexity}. These approaches provide useful algorithm-independent descriptions of classification problems. However, for algorithm design and cross-dataset optimization, difficulty is also meaningful relative to the behavior of the algorithmic family being studied. In particular, we need a characterization that distinguishes datasets by the predictive behavior and stability of decision tree induction strategies and can then be used to construct controlled benchmark subsets.
+
+To address this problem, this work proposes an empirical methodology to characterize predictive dataset difficulty in classification. Dataset characteristics, such as class structure, feature representation, and class separability, can influence classification difficulty. However, observed predictive difficulty also depends on the learning models' representational capabilities and the evaluation protocol used. Accordingly, this study does not seek to quantify a dataset's full intrinsic complexity or establish a universal measure of difficulty. Instead, it operationalizes a specific dimension of predictive difficulty through empirical model performance and cross-validation stability, with particular emphasis on the requirements of cross-dataset evaluation for decision tree induction.
+
+The proposed characterization considers predictive difficulty as the main criterion for constructing \textit{Easy}, \textit{Intermediate}, and \textit{Hard} subsets. Specifically, we rank datasets using a normalized predictive-difficulty score that combines baseline predictive error and within-model cross-validation instability. We then partition the resulting ranking into approximately balanced difficulty groups while preserving the expected ordering of predictive performance. Section~\ref{sec:ProposedApproach} presents the complete mathematical formulation, normalization procedure, and subset-construction criteria. We analyze baseline performance disagreement and computational burden separately as complementary dimensions that describe the resulting subsets but do not determine their difficulty labels.
+
+The practical contribution of the proposed approach extends beyond determining whether individual datasets are relatively easy or difficult, which standard empirical model evaluations can already assess. Its primary value lies in systematically organizing these evaluations into reproducible benchmark subsets aligned with specific experimental objectives. This is particularly relevant in automated decision tree induction, where the training pool composition may influence the strategies selected during optimization and their generalization to unseen datasets. For instance, strategies optimized on predominantly easy problems may differ from those obtained using more challenging datasets. By providing subsets with distinct difficulty profiles, the proposed methodology supports controlled experimental designs to investigate these differences, rather than relying on arbitrary dataset selection.
+
+The main contributions of this work are:
+
+\begin{itemize}
+    \item A reproducible empirical characterization of a fixed dataset pool using baseline macro-F1 and cross-validation variability under a common evaluation protocol, intended to support experimental organization in decision tree induction research.
+    \item An explicit construction of \textit{Easy}, \textit{Intermediate}, and \textit{Hard} subsets from the resulting relative difficulty ranking, with baseline disagreement and computational burden retained as complementary characterization dimensions. These subsets provide an organizational partition of the pool rather than inferred natural difficulty classes.
+    \item An empirical assessment of the characterization through analyses of predictive behavior, sensitivity to score weights, cross-validation seeds and baseline composition, associations with sample size and class composition, computational profiles, and rank consistency with alternative classifier families.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related_work}
+
+Early work on data complexity introduced measures of class overlap, feature effectiveness, neighborhood structure, and decision-boundary geometry~\cite {ho2002complexity}. Subsequent studies extended and organized these measures into broader families, including feature-based, linearity-based, neighborhood-based, network-based, dimensionality, and class-imbalance descriptors~\cite{lorena2019complexity}. These measures provide model-independent information about a classification problem's structure and have been used to analyze differences in classifier behavior and support classifier recommendation~\cite{cano2013analysis,garcia2018classifier}.
+
+Dataset characterization is also central to meta-learning and algorithm recommendation. Meta-features summarize properties such as sample size, dimensionality, attribute types, class distribution, entropy, missingness, and statistical relationships among features. Model-based and landmarking meta-features complement these descriptors by measuring the behavior of learning algorithms on the dataset. Reproducible frameworks such as MFE support the systematic extraction and organization of these characteristics~\cite{alcobaca2020mfe}. These approaches complement data complexity measures describing factors which can help explain differences in classification performance~\cite{rivolli2019characterizing, ho2002complexity,lorena2019complexity,cano2013analysis}.
+
+Empirical definitions of difficulty based on classifier behavior are also well established. Smith et al.~\cite{smith2014instance} characterize instance hardness through the behavior of multiple learning algorithms and examine its relationship with data complexity, including aggregation at the dataset level. Martínez-Plumed et al.~\cite{martinezplumed2019irt} apply Item Response Theory to classification, treating instances as items and classifiers as respondents to estimate properties such as item difficulty, discrimination, and classifier ability. These studies establish that observed predictive behavior can inform difficulty characterization relative to the evaluated models. Our approach shares this empirical perspective but uses dataset-level summaries of macro-F1 and cross-validation variability directly, without estimating instance-level hardness or latent item and classifier parameters.
+
+A complementary line of work concerns benchmark curation and reproducible evaluation. OpenML benchmark suites, including OpenML-CC18, provide curated collections of classification tasks and standardized evaluation resources~\cite{bischl2021openml}. Our procedure addresses the narrower task of organizing a fixed dataset pool into relative difficulty strata under a specified protocol. It combines established performance summaries through a weighted score and partitions the resulting ranking into approximately equal-sized groups. The contribution therefore lies in the empirical characterization, sensitivity analysis, and use of the resulting strata for experimental organization, rather than in a new theoretical definition of difficulty. This procedure complements existing characterization and benchmark-curation approaches. Unlike data-complexity measures and meta-features, which describe a dataset independently of any learner, the proposed score characterizes difficulty relative to specified baselines and a fixed evaluation protocol, with the goal of organizing benchmark pools rather than predicting performance.  Table~\ref{tab:approach_comparison} contrasts the proposed procedure with these approaches. Three features distinguish it. First, it produces explicit difficulty strata with their continuous scores, rather than a vector of descriptors that the user must convert into a selection. Second, it reports the stability of each stratum assignment under alternative seeds, weights, chance correction, and baseline composition, which identifies boundary-sensitive datasets before they are used. \revised{Third, it provides a structured basis for stratified evaluation of induction strategies, illustrated by regularization analyses and comparisons of depth-two solvers with matched CART (Sections~\ref{sec:baseline_sensitivity} and~\ref{sec:optimal_trees}); differences in optimization gains are empirical observations, not an established property of the characterization.}
+
+\begin{table}[htb!]
+\centering
+\caption{Comparison of the proposed procedure with existing approaches to dataset characterization and benchmark organization.}
+\label{tab:approach_comparison}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}
+>{\raggedright\arraybackslash}m{2.6cm}
+>{\raggedright\arraybackslash}m{1.6cm}
+>{\raggedright\arraybackslash}m{1.7cm}
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+@{}}
+\toprule
+\textbf{Approach} & \textbf{Unit} & \textbf{Learner-dependent} & \textbf{Output} & \textbf{Primary purpose} \\
+\midrule
+Data-complexity measures~\cite{ho2002complexity,lorena2019complexity} & Dataset & No & Continuous measures of overlap, linearity, neighborhood, and dimensionality & Describe sources of classification difficulty \\
+\addlinespace[0.3em]
+Meta-features~\cite{alcobaca2020mfe,rivolli2019characterizing} & Dataset & Partly (landmarking) & Feature vector & Meta-learning and algorithm recommendation \\
+\addlinespace[0.3em]
+Instance hardness~\cite{smith2014instance} & Instance (aggregable) & Yes & Continuous hardness per instance & Identify and analyze hard instances \\
+\addlinespace[0.3em]
+Item response theory~\cite{martinezplumed2019irt} & Instance and classifier & Yes & Latent difficulty, discrimination, and ability & Joint evaluation of instances and classifiers \\
+\addlinespace[0.3em]
+Curated suites (OpenML-CC18)~\cite{bischl2021openml} & Task collection & No & Fixed benchmark suite & Standardized benchmarking \\
+\midrule
+\textbf{Proposed procedure} & Dataset & Yes (specified baselines) & Continuous score, Easy/Intermediate/Hard strata, complementary disagreement and burden profiles, and label-stability diagnostics & Organize a benchmark pool for evaluating induction strategies \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+This distinction is especially relevant for decision tree induction. A decision tree's behavior depends on several design choices, including the split criterion, stopping rule, missing-value treatment, and pruning strategy. Empirical studies show that a suitable hyperparameter configuration can vary considerably across datasets and learning algorithms, and that tuning affects both predictive performance and computational requirements~\cite{bergstra2012random,snoek2012practical,mantovani2024better}. This variability motivates approaches that move beyond tuning individual parameters and instead search over combinations of decision tree induction components. Hyper-heuristic systems such as HEAD-DT further show that researchers can automatically design complete decision tree induction algorithms by combining alternative components and evaluating them across multiple datasets~\cite{barros2012hyper,barros2013automatic}. Optimal decision tree methods, such as MurTree~\cite{demirovic2022murtree} and Quant-BnB~\cite{mazumder2022quantbnb}, replace greedy split selection with exact search under depth constraints, providing a further family of induction strategies. In cross-dataset optimization, the datasets used during optimization influence which induction strategies are favored and how well the resulting algorithms generalize to unseen classification problems.
+
+For cross-dataset evaluation, it is therefore important to distinguish among different forms of experimental challenge. Based on prior work on data complexity, cross-validation uncertainty, algorithm selection, and decision tree model complexity, we interpret these indicators as complementary dimensions of dataset characterization. Low predictive performance suggests that the evaluated strategies struggle to recover the target classes, consistent with data complexity studies that link classification difficulty to class overlap, neighborhood structure, feature effectiveness, and decision-boundary geometry~\cite{ho2002complexity,lorena2019complexity}. Large variation across cross-validation partitions indicates that performance estimates are sensitive to the sampled training and validation instances~\cite{kohavi1995study,bengio2004no}. In contrast, disagreement among algorithms indicates that performance depends on the chosen learning strategy, aligning with algorithm-selection and no-free-lunch arguments that no single learning bias is uniformly superior across all problems~\cite{wolpert1997no,garcia2018classifier}. Finally, long execution times or large induced trees are treated as computational and structural burdens rather than predictive difficulty itself, since decision tree induction also involves trade-offs among predictive performance, runtime, and model complexity~\cite{breiman1984classification,mantovani2024better}.
+
+Combining all these effects into a single unrestricted score can obscure their interpretation. A dataset may yield high predictive performance with one baseline but substantial disagreement across configurations, require high computational effort while exhibiting stable performance, or yield consistently poor performance across all evaluated algorithms. To preserve these distinctions, this work proposes an empirical characterization with three separate dimensions: \emph{predictive difficulty}, \emph{baseline performance disagreement}, and \emph{computational burden}. The primary Easy, Intermediate, and Hard categories are determined solely by predictive difficulty, while the remaining dimensions serve as complementary descriptors. This separation yields subsets with a clear predictive interpretation while preserving information relevant to evaluating decision tree induction strategies across heterogeneous datasets.
+
+\section{Proposed Dataset Difficulty Characterization}
+\label{sec:ProposedApproach}
+
+The proposed procedure converts a heterogeneous collection of classification datasets into comparable experimental profiles. The pipeline has four stages, summarized in Figure~\ref{fig:methodology_overview}: target and eligibility validation, baseline evaluation under a common protocol, computation of dataset-level difficulty dimensions, and construction of Easy, Intermediate, and Hard subsets. We retain structural and statistical dataset properties to support interpretation, while assigning difficulty categories retrospectively based on observed predictive performance and stability under a common evaluation protocol. Thus, the methodology provides an empirical characterization rather than an ex ante prediction of dataset difficulty based on descriptive meta-features. Figure~\ref{fig:methodology_overview} also indicates the robustness analyses used to assess the resulting characterization.
+
+\begin{figure}[htb!]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.60cm,
+    >=Latex,
+    every node/.style={font=\footnotesize},
+    box/.style={
+        rectangle,
+        rounded corners=3pt,
+        draw=black,
+        line width=0.5pt,
+        align=center,
+        minimum width=3.0cm,
+        minimum height=1.10cm,
+        text width=2.75cm,
+        inner sep=4pt
+    },
+    arrow/.style={
+        ->,
+        line width=0.7pt
+    }
+]
+
+% Row 1
+\node[box] (pool) {
+    \textbf{Dataset pool}\\
+    Candidate classification datasets
+};
+
+\node[box, right=of pool] (eligibility) {
+    \textbf{Eligibility \& target validation}\\
+    Inclusion criteria, target verification,\\
+    and final valid dataset pool
+};
+
+\node[box, right=of eligibility] (baseline) {
+    \textbf{Baseline protocol}\\
+    Preprocessing and baseline-model\\
+    evaluation with repeated 5-fold CV
+};
+
+% Row 2
+\node[box, below=0.80cm of baseline] (indicators) {
+    \textbf{Difficulty indicators}\\
+    Predictive error, CV variability,\\
+    baseline disagreement, and\\
+    computational burden
+};
+
+\node[box, left=of indicators] (score) {
+    \textbf{Predictive-difficulty score}\\
+    $E_d = 1-\overline{F}_d$\\
+    $D_{\mathrm{pred}}
+    =0.70\widetilde{E}_d+0.30\widetilde{V}_d$
+};
+
+\node[box, left=of score] (ranking) {
+    \textbf{Ranking}\\
+    Datasets ordered from lower\\
+    to higher predictive difficulty
+};
+
+% Row 3
+\node[box, below=0.80cm of ranking] (subsets) {
+    \textbf{Subset construction}\\
+    Assignment to \textit{Easy},\\
+    \textit{Intermediate}, and \textit{Hard}
+};
+
+\node[box, right=of subsets] (robustness) {
+    \textbf{Robustness analyses}\\
+    CV seeds, weights, baselines,\\
+    and chance correction
+};
+
+% Arrows
+\draw[arrow] (pool) -- (eligibility);
+\draw[arrow] (eligibility) -- (baseline);
+\draw[arrow] (baseline) -- (indicators);
+\draw[arrow] (indicators) -- (score);
+\draw[arrow] (score) -- (ranking);
+\draw[arrow] (ranking) -- (subsets);
+\draw[arrow] (subsets) -- (robustness);
+
+\end{tikzpicture}
+
+\caption{
+Overview of the methodology used to construct predictive-difficulty
+dataset subsets and assess their robustness.
+}
+\label{fig:methodology_overview}
+\end{figure}
+
+\subsection{Target and Eligibility Validation}
+\label{sec:Eligibility}
+
+Before estimating difficulty, we explicitly audit each target variable. This step is necessary because the target is not always stored in the final column, and some datasets contain identifier attributes that must not be used as predictors. Each dataset therefore has an explicit target specification, and we remove known identifier columns before model evaluation. We discard instances with missing target values, and we encode the remaining class labels as consecutive integers.
+
+The number of target classes is not required to be the same across datasets. We include both binary and multiclass classification problems, provided each target class has enough observations to be represented under the common validation protocol. Let $n_{d,c}$ denote the number of instances belonging to class $c$ in dataset $D_{d}$. A dataset is considered eligible when
+
+\begin{equation}
+    \min_{c} n_{d,c} \geq k.
+    \label{eq:eligibility}
+\end{equation}
+
+In this work, $k = 5$ denotes the number of folds in the repeated stratified cross-validation protocol. Five-fold cross-validation provides a practical balance between the amount of data available for training in each fold, repeated performance estimation, and computational cost. More importantly for this characterization, we apply the same $k$ to every dataset to ensure the resulting performance and variability estimates are obtained under comparable conditions.
+
+Changing $k$ would modify both the validation protocol and the eligibility condition. A larger $k$ would require a larger minimum number of observations in each class and could therefore exclude additional datasets with rare classes. In contrast, a smaller $k$ would allow more datasets to satisfy the eligibility criterion but would produce performance estimates based on fewer, larger validation partitions. Consequently, we treat $k$ as a fixed parameter of the common evaluation protocol rather than adapting it individually for each dataset.
+
+Datasets that do not satisfy Equation~\eqref{eq:eligibility} are retained in the descriptive analysis but are excluded from the comparative ranking and assigned the label \texttt{review\_separately}. We do not reduce the number of folds for individual datasets, since doing so would yield performance and variability estimates under different validation conditions and would therefore reduce comparability.
+
+The eligibility audit also records the number of samples, features, classes, and observations in the minority class. We also calculate additional descriptors, such as missing-value percentage, class entropy, imbalance ratio, and samples-to-features ratio, for later interpretation. These properties do not directly determine the primary difficulty label.
+
+\subsection{Baseline Evaluation Protocol}
+\label{sec:BaselineProtocol}
+
+All eligible datasets are evaluated under the same preprocessing and validation protocol. This fixed protocol ensures that differences in predictive behavior are evaluated under comparable experimental conditions, rather than being confounded by dataset-specific preprocessing choices. The resulting difficulty estimates should therefore be interpreted as conditional on the preprocessing protocol used in this study, rather than as preprocessing-invariant properties of the datasets.
+
+Missing numerical values are replaced with the median of the corresponding training feature, a simple imputation strategy less sensitive to extreme values than mean imputation. Missing categorical values are imputed using the most frequent category in the corresponding training feature, preserving the original categorical domain without introducing an additional predictive imputation model. Categorical variables are then one-hot encoded. Numerical variables are standardized using \texttt{StandardScaler} for scale-sensitive models, including logistic regression and support vector machines with a radial basis function kernel~(SVM-RBF), while leaving them at their original scale for decision tree models, whose split decisions are unaffected by monotonic rescaling of individual numerical features. All preprocessing operations are fitted exclusively on the training portion of each cross-validation partition to prevent information leakage.
+
+In this stage, we consider four baseline learning strategies. Two decision tree baselines are included since decision tree induction is the primary learning family studied in this work. The first uses a fixed reference configuration without class reweighting. In contrast, the second uses the same configuration with class-balanced weights to examine whether predictive behavior changes when class imbalance is explicitly considered. We include logistic regression as a non-tree reference model; Section~\ref{sec:PredictiveDifficulty} explains why it is combined with the tree baselines. We also include a class-balanced logistic-regression variant to make the same comparison under explicit class reweighting.
+
+\revised{We adopt the unified seed-42 characterization (U) as the canonical numerical reference for Table~\ref{table:difficulty_ranking} and dataset selection. The historical characterization (H) is retained for provenance; the five-seed aggregate (F) provides a complementary robustness analysis. H was recorded under Python 3.11.5, NumPy 1.23.5, pandas 2.3.3, SciPy 1.15.3, and scikit-learn 1.3.0. The earlier manuscript attribution of H to scikit-learn 1.9.0, NumPy 2.5.3, and pandas 3.0.5 was incorrect: these versions describe the subsequent unified evaluation. Both seed-42 characterizations use three repetitions of stratified five-fold cross-validation and serial execution.}
+
+\revised{Direct comparison of saved training and validation indices confirms that all 255 seed-42 partitions match between H and U. Both characterizations contain the same 17 eligible datasets and have identical ranks and stratum assignments. Error and variability are independently min--max normalized over this pool using each execution's own extrema. The maximum absolute H--U differences in mean macro-F1, within-model CV variability, and predictive difficulty are 0.0024 (Haberman), 0.0026 (Heart Disease), and 0.0099 (Heart Disease), respectively; the corresponding mean absolute differences are 0.0006, 0.0004, and 0.0019. Thus, adopting U changes the numerical reference without changing dataset selection.}
+
+The additional experiments were conducted under a unified computational environment using Python 3.12.14, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1, and scikit-learn 1.9.0. Five partition seeds ($\{7,21,42,84,123\}$) were evaluated, each with three repetitions of stratified five-fold cross-validation. All model configurations shared identical training and validation indices for each dataset, seed, repetition, and fold. The partitions were generated in advance and preserved to ensure consistent comparisons across learning strategies.
+
+The unified evaluation comprised 20,400 successful fold-level evaluations across 17 datasets and 16 configurations, including decision trees, logistic regression, SVM-RBF, RIPPER, dummy classifiers, and regularized decision-tree variants. Macro-F1 scores and experimental provenance were retained for each evaluation. \revised{The seed-42 results for the four canonical baseline configurations define U; their five-seed aggregation defines F.} The resulting five-seed evaluations support the supplementary robustness and sensitivity analyses presented in this study.
+
+\revised{The repository provides the unified runner, saved partitions, analysis code, and pinned requirements for U and F. Re-execution requires the original dataset files; reconstruction from saved evaluations additionally requires the official result store. Some historical inputs and raw results are local artifacts rather than tracked repository files, so a fresh public checkout alone does not establish complete numerical reproducibility. Historical metadata records the principal H versions, but a complete historical dependency lock has not been recovered.}
+
+The baseline models were implemented using scikit-learn's \texttt{DecisionTreeClassifier} and \texttt{LogisticRegression} classes. The reference decision tree configuration used the Gini impurity criterion with the best splitter, no maximum depth, \texttt{min\_samples\_split=2}, \texttt{min\_samples\_leaf=1}, no feature restriction, no maximum number of leaf nodes, \allowbreak\texttt{min\_impurity\_decrease=0}, \texttt{ccp\_alpha=0}, and \texttt{random\_state=42}. Its class-balanced counterpart used the same configuration with \texttt{class\_weight="balanced"}. We used an unpruned decision tree as a fixed reference configuration, allowing the tree to grow without selecting a depth limit or pruning strength for each dataset. This choice provides a reproducible baseline with minimal configuration selection. The reference and class-balanced trees share the same structural hyperparameters and differ only in class weighting. Their results therefore characterize these specific tree configurations. Unrestricted growth may increase overfitting and cross-validation variability on some datasets, affecting their estimated predictive difficulty.
+
+Logistic regression incorporated $L_{2}$ regularization with $C=1.0$, the \texttt{lbfgs} solver, \texttt{max\_iter=5000}, \texttt{tol=$10^{-4}$}, an intercept term, and \texttt{random\_state=42}. The class-balanced logistic-regression baseline used the same configuration with \texttt{class\_weight="balanced"}. In this work, \emph{default decision tree classifier} refers to this fixed reference configuration rather than an unspecified or dataset-dependent one.
+
+We also evaluate most-frequent and stratified dummy classifiers as class-prior reference controls. Their performance provides context for interpreting the learning strategies, rather than a guaranteed lower bound or a measure of intrinsic dataset difficulty. We exclude them from the dataset-level difficulty aggregates and report their results separately in Section~\ref{sec:chance_baseline_setup}.
+
+Performance is estimated using repeated stratified $k$-fold cross-validation with $k = 5$, three repetitions, and a fixed random seed. As a result, each successful model yields $R = 15$ macro-F1 observations. We use the same partition-generation procedure for all datasets and baseline strategies.
+
+Let $F_{d,m,r}$ denote the macro-F1 obtained for dataset $D_{d}$, model $m$, and cross-validation run $r$. The mean performance is given by
+
+\begin{equation}
+    \mu_{d,m} = \frac{1}{R} \sum_{r=1}^{R} F_{d,m,r}.
+    \label{eq:model_mean_f1}
+\end{equation}
+
+The corresponding within-model variability is defined as
+
+\begin{equation}
+    \sigma_{d,m} =
+    \sqrt{
+        \frac{1}{R-1}
+        \sum_{r=1}^{R}
+        \left(F_{d,m,r}-\mu_{d,m}\right)^2
+    }.
+    \label{eq:model_f1_std}
+\end{equation}
+
+Macro-F1 is used because it assigns equal importance to each target class and is therefore more informative than accuracy when class frequencies are unequal. We measure runtime as the wall-clock time required to complete the repeated five-fold cross-validation procedure with three repetitions for a given dataset-strategy pair, including preprocessing and pipeline overhead. We execute evaluations serially~(\texttt{n\_jobs=1}) to maintain a consistent, auditable timing protocol. For decision tree models, we also retain the number of nodes, leaves, and maximum depth as structural-complexity indicators.
+
+
+\subsection{Dataset-Level Difficulty Dimensions}
+\label{sec:DifficultyDimensions}
+
+The proposed characterization separates three main concepts: predictive difficulty, baseline disagreement, and computational burden.
+
+\subsubsection{Predictive Difficulty}
+\label{sec:PredictiveDifficulty}
+
+Let $\mathcal{M}$ denote the four non-dummy baseline configurations: decision tree~(DT), class-balanced decision tree~(DT-balanced), logistic regression~(LR), and class-balanced logistic regression~(LR-balanced). The average baseline performance of dataset $D_{d}$ is
+
+\begin{equation}
+    \overline{F}_{d}
+    = \frac{1}{|\mathcal{M}|}
+      \sum_{m \in \mathcal{M}} \mu_{d,m}.
+    \label{eq:dataset_mean_f1}
+\end{equation}
+
+The mixed baseline pool deliberately combines two inductive biases. DT represents the learning family targeted by this study, but the two DT baselines share a single unpruned configuration, which is itself one point in the space of induction strategies that cross-dataset optimization is meant to explore. Defining difficulty from that configuration alone would tie the strata to its particular failure modes, such as overfitting on small or noisy datasets, rather than to the classification task. LR provides a reference outside that space: datasets on which both families perform poorly are difficult regardless of the tree configuration, whereas datasets on which only one family performs well (e.g., Anneal and Car Evaluation for DT and Semeion for LR; Section~\ref{sec:baseline_sensitivity}) indicate where the choice of representational bias, and hence of induction strategy, matters. Equal averaging assigns each family 50\% of $\overline{F}_{d}$, so the score characterizes difficulty relative to these evaluated classifiers rather than tree-specific difficulty alone. Readers who require strictly tree-oriented benchmarks can use the DT-only assignments reported alongside the canonical ones in Table~\ref{table:difficulty_ranking}; the two lists agree on 13 of the 17 datasets.
+
+Its predictive error is then defined as
+
+\begin{equation}
+    E_d = 1-\overline{F}_{d}.
+    \label{eq:predictive_error}
+\end{equation}
+
+Cross-validation variability is calculated by first estimating variability separately for each model and then averaging these estimates:
+
+\begin{equation}
+    V_d = \frac{1}{|\mathcal{M}|} \sum_{m \in \mathcal{M}} \sigma_{d,m}.
+    \label{eq:cv_variability}
+\end{equation}
+
+This formulation separates within-model variability across validation folds from differences in mean performance between baseline configurations, which are represented separately as baseline disagreement. Pooling fold scores across models would conflate these two sources of variation.
+
+We interpret $V_{d}$ as a descriptive measure of the observed dispersion of macro-F1 across validation folds under the specified evaluation protocol. This dispersion may reflect training- and validation-fold sizes, class imbalance, and the number of observations per class, rather than predictive difficulty alone. Moreover, the 15 fold-level scores obtained through repeated five-fold cross-validation are not independent because the training sets overlap and observations are reused across repetitions. Accordingly, $V_{d}$ is neither a standard error of mean performance nor a measure of predictive difficulty independent of sample size and class composition.
+
+Before aggregation, we apply min--max normalization to each indicator across the eligible datasets. We denote the normalized values of $E_d$ and $V_d$ by $\widetilde{E}_d$ and $\widetilde{V}_d$, respectively. If an indicator has the same value for all eligible datasets, we set its normalized value to zero for every dataset. This convention avoids division by zero and reflects the fact that the indicator does not distinguish among datasets in that case.
+
+The predictive-difficulty score is defined as
+
+\begin{equation}
+    D_{d}^{\mathrm{pred}}
+    = 0.70\,\widetilde{E}_d + 0.30\,\widetilde{V}_d.
+    \label{eq:predictive_difficulty}
+\end{equation}
+
+We use a weighted combination because predictive error and cross-validation instability represent related but distinct aspects of empirical predictive difficulty. Because both components are normalized to the same range, the weighted sum yields a continuous, directly interpretable scalar score for ranking datasets while preserving both indicators' contributions. The larger weight on predictive error reflects the intended interpretation of the construct: low classification quality is the primary manifestation of predictive difficulty. At the same time, instability across data partitions serves as a secondary indication that the observed performance is less consistently recoverable.
+
+The choice of $(0.70,0.30)$ is therefore a methodological preference rather than an assumption that these coefficients constitute a unique optimal weighting. To evaluate whether the resulting characterization depends critically on this choice, a sensitivity analysis was performed using
+
+\begin{equation}
+    D_{d}^{\mathrm{pred}}(\alpha)
+    = \alpha\,\widetilde{E}_d
+    + (1-\alpha)\,\widetilde{V}_d,
+    \label{eq:predictive_difficulty_alpha}
+\end{equation}
+
+\noindent with $\alpha \in \{0.51,0.60,0.70,0.80,0.90\}$ and the extreme values $\alpha = 0$~(variability only) and $\alpha = 1$~(error only). The canonical characterization retains $\alpha=0.70$, whereas the alternative values are used only to assess the stability of the resulting ranking and subset assignment. The sensitivity results are presented in Section~\ref{sec:Sensitivity}. The weights can be adjusted to suit the objectives of a particular benchmark study.
+
+Higher values of $D_{d}^{\mathrm{pred}}$ indicate greater empirical predictive difficulty, reflecting lower predictive performance, greater cross-validation instability, or both. Conversely, lower scores indicate more favorable and stable predictive behavior under
+the evaluated baseline strategies. 
+
+This score captures a specific dimension of empirical predictive difficulty rather than a dataset's full intrinsic complexity. Its interpretation is conditioned by the selected baseline models, preprocessing and validation protocol, and the analyzed benchmark pool. Furthermore, because min--max normalization is computed relative to this pool, the resulting score represents comparative rather than universal difficulty.
+
+Because we estimate both $\overline{F}_{d}$ and $V_d$ from repeated cross-validation, changes in the generated partitions may propagate to $D_{d}^{\mathrm{pred}}$. To examine this source of variability directly, we recomputed the characterization using multiple cross-validation seeds. The canonical results use seed $42$, whereas we evaluated seeds $\{7,21,84,123\}$ exclusively as robustness checks. 
+
+For each seed, we reran the full repeated stratified cross-validation procedure and independently reconstructed the corresponding $\overline{F}_{d}$, $V_d$, normalized indicators, predictive-difficulty scores, rankings, and subset assignments. We present the detailed robustness results in Section~\ref{sec:cv_seed_robustness}.
+
+\subsubsection{Baseline Performance Disagreement}
+
+Baseline performance disagreement measures the spread in mean macro-F1 across the four non-dummy baseline configurations.
+It is calculated as
+
+\begin{equation}
+    S_{d} = \max_{m \in \mathcal{M}} \mu_{d,m}
+        - \min_{m \in \mathcal{M}} \mu_{d,m}\,,
+    \label{eq:strategy_sensitivity}
+\end{equation}
+
+\noindent where $\mathcal{M}$ contains DT, DT-balanced, LR, and LR-balanced, and $\mu_{d,m}$ denotes the mean macro-F1 of configuration $m$ on dataset $d$. A large $S_{d}$ indicates a substantial performance gap between the best and worst baseline configurations. This gap can reflect differences between model families, class-weighting configurations, or both. Its interpretation therefore depends on the selected baselines.
+
+A dataset can exhibit large baseline disagreement while achieving high macro-F1 with one of the evaluated configurations. We normalize $S_{d}$ and report it as a complementary profile dimension, separately from the score used to assign the primary predictive-difficulty category.
+
+\subsubsection{Computational Burden}
+
+The computational burden summarizes the resources required for the baseline evaluation. Let $T_{d}$ denote the mean runtime of the non-dummy baseline strategies and $N_{d}$ the mean number of nodes generated by the decision tree baselines. The computational-burden score is
+
+\begin{equation}
+    D_d^{\mathrm{comp}} = \frac{\widetilde{T}_d+\widetilde{N}_d}{2}.
+    \label{eq:computational_burden}
+\end{equation}
+
+\noindent Runtime captures the practical cost of processing and fitting models to the dataset, whereas tree size provides a model-specific indicator of induction complexity. We retain tree depth and number of leaves for interpretation but exclude them from Equation~\eqref{eq:computational_burden}. 
+
+We retain additional structural descriptors, such as dimensionality, class imbalance, missingness, class entropy, and the samples-to-features ratio, to help interpret the observed behavior. However, they do not contribute directly to the predictive-difficulty score.
+
+\subsection{Construction of Easy, Intermediate, and Hard Subsets}
+\label{sec:SubsetConstruction}
+
+Eligible datasets are sorted in ascending order according to $D_{d}^{\mathrm{pred}}$. The resulting ranking is interpreted relative to the complete benchmark pool considered in the study. Consequently, the \textit{Easy}, \textit{Intermediate}, and \textit{Hard} labels should be understood as comparative difficulty strata rather than fixed properties of individual datasets. If the benchmark pool changes, a dataset's relative position and, consequently, its categorical label may also change. For this reason, we retain the continuous value of $D_{d}^{\mathrm{pred}}$ alongside the categorical label.
+
+We divide the ordered collection into three approximately equal-sized groups. When the number of datasets is not divisible by three, the remaining datasets are assigned one at a time to the groups in ascending difficulty order. Datasets with lower predictive-difficulty scores form the \textit{Easy} subset, those in the middle form the \textit{Intermediate} subset, and those with higher scores form the \textit{Hard} subset.
+
+When datasets have exactly equivalent predictive-difficulty scores, we use mean macro-F1 as the first secondary ordering criterion, with higher values indicating more favorable predictive behavior. We use cross-validation variability only as an additional criterion when the previous quantities do not provide a clear ordering, with lower variability indicating more stable predictive behavior. These criteria therefore resolve ambiguous positions and do not replace $D_{d}^{\mathrm{pred}}$ as the primary ranking criterion.
+
+We then apply a monotonicity audit to verify that mean baseline predictive performance follows the expected ordering:
+
+\begin{equation}
+    \overline{F}_{\mathrm{Easy}} >
+    \overline{F}_{\mathrm{Intermediate}} >
+    \overline{F}_{\mathrm{Hard}}.
+    \label{eq:monotonicity}
+\end{equation}
+
+Here, $\overline{F}$ denotes the mean dataset-level baseline macro-F1 within each subset. We use the mean in this audit because the predictive-error component of $D_{d}^{\mathrm{pred}}$ is derived from mean baseline performance. Median and interquartile-range summaries are used later for descriptive subset-level comparisons, where robustness to individual extreme datasets is more relevant.
+
+If the composite score does not preserve the expected predictive ordering, we flag the resulting subset assignment for review, using mean macro-F1 as the primary diagnostic criterion and cross-validation variability as a secondary indicator of stability. This audit identifies assignments that do not follow the intended ordering of mean baseline predictive performance; it does not automatically modify the score-based partition.
+
+The final output is therefore not limited to a categorical ranking. Each dataset retains its continuous predictive-difficulty score together with its relative subset label and separate indicators of baseline disagreement, computational burden, and structural characteristics. This representation preserves the gradual nature of predictive difficulty while allowing the three subsets to serve as controlled experimental groups for studying the robustness and cross-dataset generalization of decision tree induction strategies.
+
+\section{Experimental Setup}
+\label{sec:ExperimentalSetup}
+
+The experimental design evaluates the proposed characterization using a heterogeneous pool of classification datasets. First, we audit and characterize the datasets under the common baseline protocol described in Section~\ref{sec:ProposedApproach}. Second, robustness analyses examine how the resulting ranking and subset assignments change with predictive-difficulty weights, baseline composition and tree regularization, cross-validation partitions, and chance-corrected error; a controlled subsampling case study examines sensitivity to sample size. Finally, we analyze the resulting dataset profiles descriptively in terms of predictive difficulty, cross-validation variability, baseline disagreement, computational burden, and their associations with dataset size and class composition, and we illustrate descriptive applications by profiling default decision trees and evaluating two optimal tree-induction methods, MurTree and Quant-BnB, across the resulting strata. The code developed for this study is publicly available at \url{https://github.com/Sarahdrd/TreeInductorPhase1/tree/clean}.
+
+\subsection{Dataset Pool}
+\label{subsec:dataset_pool}
+
+The initial benchmark consists of 20 publicly available classification datasets: Abalone, Anneal, Arrhythmia, Balance Scale, Banknote Authentication, Breast Cancer, Bridges, Car Evaluation, Credit Approval, Cylinder Bands, Glass, Haberman, Heart Disease, Ionosphere, Iris, Parkinsons, Semeion, Sonar, Tic-Tac-Toe, and Wine Quality Red. We obtained the datasets from the UCI Machine Learning Repository, an established public repository widely used by the machine-learning community for benchmark datasets and empirical evaluation~\cite{uci2026repository}.
+
+The collection was selected to cover heterogeneous learning conditions. It includes binary and multiclass problems; numerical and categorical attributes; balanced and strongly imbalanced class distributions; complete and incomplete data; and both low- and high-dimensional feature spaces. Dataset size ranges from approximately 100 to more than 4,000 observations, while dimensionality ranges from three to several hundred predictive attributes. The number of target classes also varies substantially, ranging from binary problems to multiclass datasets with more than ten classes. The benchmark prioritizes heterogeneity in class structure, dimensionality, missingness, and attribute type rather than large-scale learning; extension to substantially larger datasets is left for future work.
+
+Table~\ref{table:Datasets} summarizes the main characteristics of the initial dataset pool. We calculate the reported missing-value percentage over the predictor matrix after removing the target and identifier columns. The imbalance ratio is the ratio of the largest to the smallest class frequencies.
+
+\begin{table}[htb!]
+\centering
+\caption{Characteristics of the 20 classification datasets in the initial benchmark pool.}
+\label{table:Datasets}
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Dataset} &
+\makecell{\textbf{Samples}} &
+\makecell{\textbf{Features}} &
+\makecell{\textbf{Numeric}} &
+\makecell{\textbf{Categorical}} &
+\makecell{\textbf{Classes}} &
+\makecell{\textbf{Missing}\\\textbf{(\%)}} &
+\makecell{\textbf{Class}\\\textbf{entropy}} &
+\makecell{\textbf{Imbalance}\\\textbf{ratio}} &
+\makecell{\textbf{Samples/}\\\textbf{features}} \\
+\midrule
+Abalone          & 4177 &   8 &   7 &  1 & 28 &  0.00 & 3.602 & 689.00 & 522.13 \\
+Anneal           &  798 &  38 &  16 & 22 &  5 & 64.94 & 1.191 &  76.00 &  21.00 \\
+Arrhythmia       &  452 & 279 & 279 &  0 & 13 &  0.32 & 2.401 & 122.50 &   1.62 \\
+Balance Scale    &  625 &   4 &   4 &  0 &  3 &  0.00 & 1.318 &   5.88 & 156.25 \\
+Banknote Authentication       & 1372 &   4 &   4 &  0 &  2 &  0.00 & 0.991 &   1.25 & 343.00 \\
+Breast Cancer    &  569 &  30 &  30 &  0 &  2 &  0.00 & 0.953 &   1.68 &  18.97 \\
+Bridges          &  108 &  11 &   4 &  7 &  8 &  6.31 & 2.462 &  44.00 &   9.82 \\
+Car Evaluation   & 1728 &   6 &   0 &  6 &  4 &  0.00 & 1.206 &  18.62 & 288.00 \\
+Credit Approval  &  690 &  15 &   6 &  9 &  2 &  0.65 & 0.991 &   1.25 &  46.00 \\
+Cylinder Bands   &  540 &  38 &  24 & 14 &  2 &  4.87 & 0.982 &   1.37 &  14.21 \\
+Glass            &  214 &   9 &   9 &  0 &  6 &  0.00 & 2.177 &   8.44 &  23.78 \\
+Haberman         &  306 &   3 &   3 &  0 &  2 &  0.00 & 0.834 &   2.78 & 102.00 \\
+Heart Disease    &  303 &  13 &  13 &  0 &  5 &  0.15 & 1.846 &  12.62 &  23.31 \\
+Ionosphere       &  351 &  34 &  34 &  0 &  2 &  0.00 & 0.942 &   1.79 &  10.32 \\
+Iris             &  150 &   4 &   4 &  0 &  3 &  0.00 & 1.585 &   1.00 &  37.50 \\
+Parkinsons       &  195 &  22 &  22 &  0 &  2 &  0.00 & 0.805 &   3.06 &   8.86 \\
+Semeion          & 1593 & 256 & 256 &  0 & 10 &  0.00 & 3.322 &   1.05 &   6.22 \\
+Sonar            &  208 &  60 &  60 &  0 &  2 &  0.00 & 0.997 &   1.14 &   3.47 \\
+Tic-Tac-Toe      &  958 &   9 &   0 &  9 &  2 &  0.00 & 0.931 &   1.89 & 106.44 \\
+Wine Quality Red         & 1599 &  11 &  11 &  0 &  6 &  0.00 & 1.709 &  68.10 & 145.36 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\linewidth}{\footnotesize\emph{Note:} Missing (\%) is calculated over the predictor matrix. Class entropy is measured in bits; the imbalance ratio is the largest class frequency divided by the smallest.}
+\end{table}
+
+The eligibility condition defined in Equation~\eqref{eq:eligibility} was applied to the full pool. Datasets containing fewer than five observations in at least one target class were not used in the comparative ranking because they could not be evaluated under the common five-fold protocol. We preserved these datasets in the descriptive analysis and flagged them for separate review rather than forcing them into one of the three difficulty groups.
+
+For each dataset, we explicitly defined the target column to prevent accidentally selecting an identifier or predictor as the response variable. We removed identifier attributes, discarded observations with missing target values, and encoded target labels before evaluation. Predictor preprocessing was then performed independently within each cross-validation training partition to prevent information leakage.
+
+Two dataset-specific target definitions warrant clarification. For Heart Disease, we used the Cleveland variant corresponding to \texttt{processed.cleveland.data}, stored locally as \texttt{heart\_disease.csv}, with 303 observations and 13 predictors. We retained the five original target categories (0--4), with class counts of 164, 55, 36, 35, and 13, rather than collapsing categories 1--4 into a single disease-presence class. For Wine Quality Red, we used the red-wine variant corresponding to \texttt{winequality-red.csv}, stored locally as \texttt{winequality\_red.csv}, with 1599 observations and 11 predictors. The six quality categories were represented by labels 0--5, with respective counts of 10, 53, 681, 638, 199, and 18, and treated as nominal classes. We retained these categories without merging them to evaluate both datasets under the common multiclass classification protocol. For Wine Quality Red, this choice does not exploit the ordinal structure of the quality ratings.
+
+These target definitions affect the interpretation of the results. Under stratified five-fold cross-validation, the least frequent class contributes only two or three validation observations per fold for Heart Disease and two for Wine Quality Red. Macro-F1 assigns equal weight to each class, so performance on these sparsely represented categories can substantially affect the aggregate score. Consequently, their assignment to the Hard subset should be interpreted relative to the specified targets, baseline models, and evaluation metric, rather than as an intrinsic property of the datasets. The resulting rankings need not hold for binary Heart Disease classification or ordinal or regression formulations of Wine Quality Red.
+
+\subsection{Validation and Analysis Strategies}
+\label{sec:ValidationAnalysis}
+
+The proposed difficulty categories were evaluated using complementary validation strategies. We performed these analyses after fixing the difficulty scores and labels, and we did not use their results to modify the subset composition.
+
+\subsubsection{Chance-Level Baselines and Ranking Sensitivity}
+\label{sec:chance_baseline_setup}
+
+We evaluate \texttt{DummyClassifier} with \texttt{strategy="most\_frequent"} and \texttt{strategy="stratified"}, both with \texttt{random\_state=42}. The former always predicts the most frequent training class; the latter samples predictions according to the training class proportions. Neither uses predictive feature information. We use the stratified baseline for the correction because it represents all training classes probabilistically, whereas the most-frequent baseline provides a complementary majority-class reference. Its measured macro-F1 is an empirical reference under the specified protocol, not a universal chance constant or a guarantee of a lower performance bound.
+
+The additional analysis reuses saved evaluations for partition seeds $\mathcal{S}=\{7,21,42,84,123\}$, with three repetitions of five-fold cross-validation per seed. All four non-dummy configurations and both dummy classifiers use identical saved training and validation indices within each dataset--seed--repetition--fold combination. Each dummy mean therefore summarizes 75 validation scores per dataset (2550 dummy evaluations overall), with equal weights across folds and seeds. The estimator seed remains 42 when the partition seed changes. These evaluations were completed in the unified Python 3.12.14/scikit-learn 1.9.0 environment.
+
+For this analysis, let $\overline{F}^{(5)}_d$ denote the mean of the four non-dummy configurations' seed-specific means, averaged equally over $\mathcal{S}$, and let $B^{(5)}_d$ denote the corresponding stratified-dummy mean. Let $V^{(5)}_d$ be the average of the within-seed sample standard deviations from Equation~\eqref{eq:model_f1_std}, averaged over configurations and seeds. Thus, $V^{(5)}_d$ retains within-CV variability rather than pooling all 75 scores or measuring dispersion between seed means. We define
+
+\begin{equation}
+    I^{\mathrm{cc}}_d=\frac{\overline{F}^{(5)}_d-B^{(5)}_d}{1-B^{(5)}_d},
+    \qquad
+    E^{\mathrm{cc}}_d=1-I^{\mathrm{cc}}_d
+    =\frac{1-\overline{F}^{(5)}_d}{1-B^{(5)}_d}.
+    \label{eq:chance_corrected_error}
+\end{equation}
+
+The correction is applied to dataset-level means, not averaged fold-level ratios. We min--max normalize $E^{\mathrm{cc}}_d$ over the same 17 eligible datasets, using its own extrema and the constant-indicator convention in Section~\ref{sec:DifficultyDimensions}. The alternative score is
+
+\begin{equation}
+    D^{\mathrm{cc}}_d=0.70\,\widetilde{E}^{\mathrm{cc}}_d
+        +0.30\,\widetilde{V}^{(5)}_d.
+    \label{eq:chance_corrected_difficulty}
+\end{equation}
+
+The variability term is identical to that of the uncorrected five-seed score, obtained by applying Equation~\eqref{eq:predictive_difficulty} to $1-\overline{F}^{(5)}_d$ and $V^{(5)}_{d}$. The implementation rejects nonpositive or numerically unstable denominators and flags below-reference aggregate performance rather than clipping it. None occurred: the smallest denominator was 0.4030, and all four-model aggregate means exceeded the stratified-dummy means.
+
+We sort by the alternative score and retain the existing tie-breaking procedure and subset sizes (6 Easy, 6 Intermediate, 5 Hard), with boundaries after ranks 6 and 12. We report Spearman rank correlation, mean and maximum absolute rank displacement, and changes in subset membership, identifying boundary-crossing datasets. Comparison with the uncorrected five-seed ranking isolates the correction under fixed performance inputs; comparison with the historical manuscript ranking additionally reflects seed aggregation and the unified-environment evaluation.
+
+\subsubsection{Weight-Sensitivity Analysis}
+
+The predictive-difficulty formulation assigns more weight to predictive error than to cross-validation instability. To test whether the resulting characterization depends too much on this weighting decision, we evaluated the sensitivity formulation defined in Equation~\eqref{eq:predictive_difficulty_alpha} using $\alpha \in \{0.51,0.60,0.70,0.80,0.90\}$, together with the single-component endpoints $\alpha = 0$~(variability only) and $\alpha = 1$~(error only), with $\alpha = 0.70$ as the canonical formulation. For each alternative value, we re-ranked and partitioned the eligible datasets using the same procedure as in the primary characterization.
+
+We evaluated robustness using Spearman rank correlation with the canonical ranking, the number and percentage of datasets changing difficulty subsets, and the identity of datasets crossing subset boundaries. We used alternative weights only for sensitivity analysis and did not modify the final labels reported for the canonical $\alpha=0.70$ characterization.
+
+\subsubsection{Cross-Validation Seed Robustness Analysis}
+\label{sec:cv_seed_setup}
+
+Because the predictive-difficulty score depends on performance estimates from repeated cross-validation, we assessed its sensitivity to the random generation of data partitions. We repeated the full baseline evaluation and characterization procedure using cross-validation seeds {7, 21, 42, 84, 123}, retaining seed 42 as the canonical configuration. For each seed, we used stratified five-fold cross-validation with three repetitions and retained the same preprocessing, baseline models, hyperparameters, macro-F1 metric, and eligibility criteria as in the primary experiment. Thus, only the cross-validation partition seed was varied.
+
+We assessed robustness by comparing each alternative-seed ranking with the canonical seed-$42$ characterization using Spearman rank correlation, absolute rank changes, and subset-label agreement. We used the alternative seeds only to assess robustness and did not redefine the canonical predictive-difficulty scores or final subset labels.
+
+Separately from the per-seed comparisons, we construct a supplementary five-seed aggregated ranking from the saved unified-environment evaluations. Each of the four canonical configurations contributes 75 validation macro-F1 scores per dataset: three repetitions of stratified five-fold CV for each partition seed in $\{7,21,42,84,123\}$. We first calculate each model's mean and sample standard deviation ($ddof=1$) separately within each seed's 15 scores. We then average the five means and the five standard deviations with equal seed weights, and average the resulting model summaries equally across the four configurations. This produces $\overline{F}^{(5)}_d$ and $V^{(5)}_d$ as defined in Section~\ref{sec:chance_baseline_setup}. Equal fold counts make the averaged means equivalent to the mean over all 75 scores per model. The variability summary remains the mean within-seed CV dispersion; it is neither the pooled standard deviation of 75 scores nor the dispersion of seed-specific means.
+
+Using $E^{(5)}_d=1-\overline{F}^{(5)}_d$, we reconstruct the original score in Equation~\eqref{eq:predictive_difficulty}, retaining weights 0.70 and 0.30. Error and variability are independently min--max normalized across the same 17 eligible datasets using the five-seed indicators' own extrema. The original tie-breaking rules and rank-based partition into six Easy, six Intermediate, and five Hard datasets are retained. No chance correction is applied in this analysis. We denote the historical canonical seed-42 characterization by H, the unified-environment seed-42 characterization by U, and the unified five-seed aggregate by F. The primary comparison is H versus F; U versus F provides a matched-environment comparison of aggregation. H remains the canonical reference because the stratum-level analyses (Sections~\ref{sec:SubsetProfiles} and~\ref{sec:cross_model_validation}, Table~\ref{tab:regularization_fixed_h_strata}) are defined on its strata. H and F differ only in the exchange of Parkinsons and Sonar, whose canonical scores are nearly tied; both assignments are reported, and users who prefer the seed-aggregated labels can adopt F directly. Because H and U share ranks and assignments but not all numerical scores, H--F numerical differences cannot be attributed solely to seed aggregation.
+
+For dataset-level assignment stability, we report two separate descriptive counts in Table~\ref{tab:seed_weight_label_stability}. Seed agreement is the number of the five saved unified per-seed assignments at $\alpha=0.70$ that equal the historical canonical assignment H, including seed 42. Weight agreement uses the existing five-seed aggregate sensitivity results: it counts assignments matching F's $\alpha=0.70$ label across $\alpha\in\{0.51,0.60,0.70,0.80,0.90\}$, including the reference weight. Thus, the seed and weight columns have different references and performance inputs. We exclude the single-component endpoints and report the two counts separately.
+
+\subsubsection{Subset-Level Predictive Validation}
+
+We evaluate the resulting subset composition by checking whether aggregate baseline predictive performance follows the ordering implied by the Easy, Intermediate, and Hard labels. Because the predictive-difficulty score is constructed from the four non-dummy
+baseline strategies, dataset-level baseline macro-F1 is defined using the same set of models: the reference DT, DT-balanced, LR, and LR-balanced.
+
+We summarize subset-level predictive behavior using the dataset-level baseline macro-F1 values. The characterization is expected to preserve the ordering in Equation~\eqref{eq:monotonicity}. This analysis serves as a consistency check on the predictive interpretation of the resulting groups, not as a confirmatory hypothesis test.
+
+\subsubsection{Analysis of Cross-Validation Variability and Baseline Disagreement}
+
+We compare cross-validation variability and baseline performance disagreement across subsets using $V_d$ and $S_d$, respectively, as defined in Section~\ref{sec:DifficultyDimensions}. These indicators describe different aspects of baseline performance. Cross-validation variability captures fluctuations across validation partitions, while baseline performance disagreement captures the range of mean macro-F1 across DT, DT-balanced, LR, and LR-balanced. This range can reflect differences between model families, class-weighting configurations, or both.
+
+Neither indicator is required to increase monotonically from Easy to Hard. A dataset in the Hard subset may yield similarly low mean macro-F1 across all four baseline configurations and therefore exhibit little baseline disagreement. Conversely, a dataset in the Intermediate subset may show a large performance gap between linear and tree-based models. These comparisons help describe the performance profiles within each subset. Because $V_d$ contributes to the predictive-difficulty score, its comparison across the resulting subsets serves as an internal descriptive analysis. We retain $S_d$ as a complementary
+descriptor when interpreting the subset assignments.
+
+\subsubsection{Associations with Dataset Descriptors}
+\label{sec:Associations}
+
+To examine how the score and its components relate to basic dataset characteristics, we compute exploratory Spearman rank correlations across the canonical pool of 17 datasets, using the dataset as the unit of observation. We consider total sample size, minimum class count, number of classes, and imbalance ratio, computed after removing observations with missing targets. We calculate correlations for the unnormalized error component $E_{d}$, the unnormalized variability component $V_{d}$, and the canonical score $D_{d}^{pred}$. Given the small number of datasets, we interpret these correlations descriptively and do not use them to modify the characterization.
+
+\subsubsection{Controlled Subsampling Analysis}
+\label{sec:controlled_subsampling}
+
+We examined sample-size sensitivity within UCI MAGIC Gamma Telescope, a binary classification dataset with 19,020 observations and ten numerical predictors. Its size permits a broad subsampling range while retaining the same prediction task and feature representation. Five randomized class-stratified sampling sequences (seeds 101, 202, 303, 404, and 505) produced nested samples of $n\in\{200,500,1000,1500,2000,5000,10000\}$. Class-wise random permutations and proportional allocation preserved the original class composition to within one observation per class. Samples were nested within each sequence; different sequences could share observations. Each sample was evaluated with the unweighted and class-balanced DT and LR configurations using three repetitions of five-fold stratified CV under each of the five unified-protocol seeds, with identical folds across models and preprocessing fitted within training folds. Unlike cross-dataset descriptor associations, this controlled case study varies sample size within one task under the newer unified environment.
+
+For each model, sample, and CV seed, we calculated mean macro-F1 and its sample standard deviation across the 15 validation folds. Averaging these statistics across the five CV seeds and equally across the four configurations yields $\overline{F}$ and within-CV variability $V$; predictive error is $E=1-\overline{F}$. We retain the 0.70/0.30 score weights, but normalize all samples using fixed error and variability extrema from the unified five-seed evaluation of the original 17 datasets: approximately \revised{$E_{\min}=0.0179$, $E_{\max}=0.7032$, $V_{\min}=0.0071$, and $V_{\max}=0.0794$}. No sample-size-specific normalization or clipping is applied. Between-subsample standard deviations describe dispersion among the five sequence-level summaries at each size; they differ from both within-CV variability and variation among CV-seed means. MAGIC is neither added to the canonical ranking nor assigned a difficulty stratum.
+
+\subsubsection{Sensitivity to Baseline Composition and Tree Regularization}
+\label{sec:SensitivityToBaselineComposition}
+
+To assess whether the characterization depends on including logistic regression or using unpruned trees, we construct alternative DT-only panels. The original DT-only panel retains the two canonical tree configurations and removes both logistic regression configurations. Four additional panels apply prespecified regularization settings: minimum leaf sizes of two and five without cost-complexity pruning, and $\texttt{ccp\_alpha}\in\{0.001,0.01\}$ with minimum leaf size one. Each panel contains an unweighted and a class-balanced tree, with all other parameters unchanged. For each panel, we recompute $\bar{F}_{d}$, $E_{d}$, and $V_{d}$, apply min--max normalization using the panel’s own extrema, retain $\alpha = 0.70$, and partition the datasets as in the canonical characterization. Thus, each comparison reflects the characterization obtained after recomputing both the performance indicators and their normalization. We compare each panel with both the canonical and the original DT-only characterizations using Spearman rank correlation, the number of subset changes, and the mean and maximum absolute rank displacement. We also report mean changes in macro-F1, node count, depth, and leaf count relative to the original DT-only panel. These settings constitute a bounded sensitivity analysis rather than an exhaustive search or dataset-specific pruning optimization; we selected none for its agreement with the canonical ranking.
+
+The supplementary regularization analysis uses the unified five-seed evaluation~(F), with three repetitions of five-fold CV per seed. Its unpruned DT-only panel equally weights the unweighted and class-balanced trees. Mean performance and within-seed variability are averaged across seeds before panel-specific normalization; variability is not the standard deviation of 75 pooled scores. The matched mixed-versus-DT-only comparison holds the evaluation source and saved folds fixed. For regularization effects, each regularized fit is paired with the unpruned fit having the same dataset, seed, repetition, fold, and class weighting. The four panels yield 10,200 paired macro-F1 differences (regularized minus unpruned). Dataset summaries equally average the five seeds and both class-weight settings (150 pairs per dataset and panel). We then average dataset effects within the fixed historical canonical strata H (6/6/5 datasets), without reassigning membership for each panel. This grouping differs from the stratum summaries obtained with F, which exchange Parkinsons and Sonar. Alternative panel rankings are a separate sensitivity analysis and use independently recomputed scores and assignments.
+
+\subsubsection{Decision Tree Profiles across Difficulty Strata}
+\label{sec:Profiles}
+
+The default-tree profiles reported here reuse the historical seed-42 evaluation associated with the canonical characterization and its documented historical environment. Training macro-F1, training--validation gaps, and small-leaf occupancy are historical measurements; they are not attributed to the newer unified evaluation runner.
+
+As a descriptive application of the characterization, we profile default decision trees across the canonical Easy, Intermediate, and Hard strata. We train the reference unpruned decision tree on the canonical five-fold cross-validation partitions with three repetitions, fitting preprocessing exclusively on each training partition. For each dataset, we average the validation macro-F1, the training–validation macro-F1 gap, tree depth, number of leaves, and the fraction of leaves containing at most five training observations across the 15 fitted trees. The training–validation gap is computed as training macro-F1 minus validation macro-F1. We then summarize each stratum by the median and interquartile range of these dataset-level means, giving each dataset equal weight.
+
+\subsubsection{Optimal Tree Induction Strategies across Difficulty Strata}
+\label{sec:optimal_trees_setup}
+
+We evaluated MurTree~\cite{demirovic2022murtree} and Quant-BnB~\cite{mazumder2022quantbnb}, two tree-induction methods that optimize training misclassification and did not contribute to the canonical difficulty score or labels. Both support native multiclass classification and were restricted to depth two. For MurTree, this corresponds to at most three decision nodes, with zero sparsity penalty. All 17 eligible datasets were evaluated on the saved unified partitions: five seeds, three repetitions, and five folds, yielding 75 validation macro-F1 scores per dataset and configuration. Separate unweighted, greedy Gini CART baselines used depth two and exactly the corresponding solver's feature representation and folds; the original unrestricted CART results remain a separate reference.
+
+Preprocessing was fitted only on training folds: numerical values were median-imputed, categorical values mode-imputed and one-hot encoded, and constant predictors removed. Unseen categories mapped to all-zero indicators. MurTree used binary numerical threshold indicators, with at most 16 midpoint cuts per original feature selected at evenly spaced ranks among distinct training-value cuts; this was not supervised threshold tuning. Quant-BnB retained continuous numerical values. Its native depth-two classification settings were $s=3$, midpoint method 2, ratio 0.2, and the original greedy misclassification upper bound multiplied by $1+10^{-6}$. The implementations ran in isolated C++14 and Julia 1.10.10 runtimes, respectively, alongside the unified Python environment.  We used the original MurTree implementation
+(\url{https://github.com/MurTree/murtree}, commit
+\texttt{129e0466acf43f5b4759fba8222800ce40aa32a3})
+and the Quant-BnB implementation
+(\url{https://github.com/mengxianglgal/Quant-BnB}, commit
+\texttt{0a381a5bc6d689f66e5fca34a767da2c21918da0}). Thus, comparisons between solvers involve different representations, whereas each solver--CART comparison matches representation and depth.
+
+Execution was serial with one numerical thread, a 120-second external wall limit and a 4-GiB committed-memory limit per process job, also applied to matched CART. MurTree had a 120-second internal limit; Quant-BnB could terminate at its native iteration cap without an optimality certificate. Timeouts and failures were retained as explicit outcomes without invented scores. MurTree's solver flag certifies training-error optimality only within the supplied representation and tree constraints; Quant-BnB solutions were conservatively treated as feasible but uncertified. Process wall time includes startup and Julia compilation, but excludes preprocessing. We average the 15 fold scores within each seed and then the five seed means, giving each dataset equal weight \revised{within canonical U strata, whose memberships equal H (6 Easy, 6 Intermediate, 5 Hard).} Paired performance differences use identical folds and representations.
+
+\revised{For solver $s$ and dataset $d$, we define $\Delta_{d,s}$ as its five-seed mean validation macro-F1 minus that of its own representation-matched CART baseline. Datasets are the units of analysis, with equal weights. We report mean, median and sample SD of gains. In an exploratory analysis requested after observing the results, we contrast $T_s=\overline{\Delta}_{\mathrm{NonEasy},s}-\overline{\Delta}_{\mathrm{Easy},s}$. Keeping the 17 gains fixed, we enumerate all $\binom{17}{6}=12{,}376$ assignments of six datasets to pseudo-Easy and eleven to pseudo-Non-Easy. Directional and complementary two-sided p-values are the proportions with $T_{\mathrm{perm}}\geq T_s$ and $|T_{\mathrm{perm}}|\geq|T_s|$, respectively, using tolerance $10^{-12}$ and including the observed assignment without a Monte Carlo correction. Labels and difficulty scores are not recomputed. We repeat descriptive summaries with F labels and examine leave-one-dataset-out contrasts without relabeling or excluding datasets from the primary analysis.}
+
+\section{Results and Discussion}
+\label{sec:ResultsAndDiscussion}
+
+\revised{Table~\ref{table:difficulty_ranking} and its numerical discussion use U. Previously computed metadata associations, weight sensitivity and ablation, historical per-seed comparisons, baseline sensitivity, and default-tree measurements retain their H inputs. Their numerical values are not asserted to be recalculated from U. Analyses grouped solely by H labels also use the U partition because these labels are identical. Recomputing score-dependent historical analyses is a separate dependency; the cross-model and optimal-tree revisions are outside this block.}
+
+This section presents the difficulty ranking, sensitivity analyses, and subset profiles. All results are conditional on the evaluated pool, targets, and baseline protocol; Section~\ref{sec:ThreatsToValidity} discusses the resulting limitations.
+
+\subsection{Difficulty Ranking}
+\label{sec:DifficultyRanking}
+
+We applied the proposed characterization to datasets that met the eligibility requirements of the common cross-validation protocol. Of the 20 datasets in the initial pool, 17 produced comparable baseline evaluations and were therefore included in the primary ranking. Abalone, Arrhythmia, and Bridges were retained for descriptive analysis but assigned to the \texttt{review\_separately} category because at least one target class contained fewer than five observations.
+
+For each eligible dataset, we normalized predictive error and within-model cross-validation variability relative to the benchmark pool and combined them into the predictive-difficulty score defined in Equation~\eqref{eq:predictive_difficulty}. Table~\ref{table:difficulty_ranking} presents the datasets ordered from lower to greater predictive difficulty.
+
+\begin{table}[htb!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{\revised{Canonical unified seed-42 ranking (U). Mean macro-F1, normalized error, normalized variability, and difficulty are computed from U. Final labels equal H. The DT-only and weight-agreement columns retain the historical H analysis; the seed counts compare unified per-seed labels with the common H/U labels. These auxiliary historical quantities are not relabeled as unified estimates.}}
+\label{table:difficulty_ranking}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Dataset} &
+\makecell{\textbf{Mean}\\\textbf{macro-F1}} &
+$\mathbf{\widetilde{E}_d}$ &
+$\mathbf{\widetilde{V}_d}$ &
+$\mathbf{D_d^{\mathrm{pred}}}$ &
+\textbf{Final subset} & \makecell{DT-only\\(seed 42)} & \makecell{\textbf{Seeds}\\\textbf{kept}} & \makecell{\textbf{Weights}\\\textbf{kept}}
+\\
+\midrule
+
+Banknote Authentication & \revised{0.9816} & \revised{0.0000} & \revised{0.0000} & \revised{0.0000} & Easy & Easy & 5/5 & 5/5 \\
+Tic-Tac-Toe             & \revised{0.9473} & \revised{0.0505} & \revised{0.1117} & \revised{0.0689} & Easy & Easy & 5/5 & 5/5 \\
+Breast Cancer           & \revised{0.9498} & \revised{0.0468} & \revised{0.1603} & \revised{0.0808} & Easy & Easy & 5/5 & 5/5  \\
+Iris                    & \revised{0.9509} & \revised{0.0451} & \revised{0.4392} & \revised{0.1634} & Easy & Easy & 5/5 & 5/5  \\
+Semeion                 & \revised{0.8361} & \revised{0.2139} & \revised{0.1144} & \revised{0.1840} & Easy & Intermediate & 5/5 & 4/5 \\
+Car Evaluation          & \revised{0.8655} & \revised{0.1707} & \revised{0.3272} & \revised{0.2177} & Easy & Easy & 5/5 & 5/5 \\
+\midrule
+Ionosphere              & \revised{0.8713} & \revised{0.1622} & \revised{0.4401} & \revised{0.2455} & Intermediate & Easy & 5/5 & 4/5 \\
+Credit Approval         & \revised{0.8285} & \revised{0.2251} & \revised{0.3684} & \revised{0.2681} & Intermediate & Intermediate & 5/5 & 5/5 \\
+Balance Scale           & \revised{0.6553} & \revised{0.4797} & \revised{0.2073} & \revised{0.3980} & Intermediate & Hard & 5/5 & 3/5 \\
+Cylinder Bands          & \revised{0.7471} & \revised{0.3447} & \revised{0.6141} & \revised{0.4256} & Intermediate & Intermediate & 5/5 & 5/5 \\
+Anneal                  & \revised{0.7876} & \revised{0.2852} & \revised{0.8018} & \revised{0.4402} & Intermediate & Intermediate & 4/5 & 5/5 \\
+Parkinsons              & \revised{0.7838} & \revised{0.2908} & \revised{0.8023} & \revised{0.4442} & Intermediate & Intermediate  & 2/5 & 3/5\\
+\midrule
+
+Sonar                   & \revised{0.7443} & \revised{0.3489} & \revised{0.7203} & \revised{0.4603} & Hard & Intermediate & 1/5 & 1/5\\
+Haberman                & \revised{0.5783} & \revised{0.5928} & \revised{0.7519} & \revised{0.6405} & Hard & Hard & 5/5 & 5/5 \\
+Glass                   & \revised{0.6216} & \revised{0.5292} & \revised{1.0000} & \revised{0.6704} & Hard & Hard & 5/5 & 5/5 \\
+Wine Quality Red        & \revised{0.3197} & \revised{0.9729} & \revised{0.3344} & \revised{0.7814} & Hard & Hard & 5/5 & 5/5 \\
+Heart Disease           & \revised{0.3013} & \revised{1.0000} & \revised{0.6792} & \revised{0.9038} & Hard & Hard & 5/5 & 5/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ranking reveals a broad range of empirical difficulty. Banknote Authentication is the most favorable dataset under the evaluated protocol because it combines the lowest predictive error with the lowest cross-validation variability. Tic-Tac-Toe, Breast Cancer, Iris, Semeion, and Car Evaluation complete the Easy subset. Importantly, we do not order by mean macro-F1 alone. For example, Semeion has a lower mean macro-F1 than Ionosphere (\revised{0.8361} versus \revised{0.8713}), but its substantially lower normalized cross-validation variability~(\revised{0.1144} versus \revised{0.4401}) yields a lower predictive-difficulty score (\revised{0.1840} versus \revised{0.2455}). Thus, the composite formulation can favor a dataset with worse average performance when that performance is much more stable across validation partitions. Similarly, Iris and Ionosphere exhibit almost identical normalized cross-validation variability (0.4392 and \revised{0.4401}, respectively), but Iris has substantially lower predictive error, resulting in a lower overall difficulty score.
+
+The Intermediate subset contains Ionosphere, Credit Approval, Balance Scale, Cylinder Bands, Anneal, and Parkinsons. This region illustrates different ways in which the two components of predictive difficulty may interact. Balance Scale, for example, shows relatively high predictive error but comparatively low cross-validation variability, whereas Anneal and Parkinsons show better predictive performance but much greater variability across validation partitions. Their resulting composite scores therefore place them within the same intermediate region despite different predictive profiles.
+
+The Hard subset comprises Sonar, Haberman, Glass, Wine Quality Red, and Heart Disease. Sonar ranks first in this subset and sits adjacent to Parkinsons at the Intermediate--Hard boundary. Their scores are nearly tied (\revised{0.4442} and \revised{0.4603}), whereas the gap from Sonar to Haberman (\revised{0.6405}) is the largest in the ranking. The equal-size partition therefore places this boundary within a dense region of the score distribution, which is why Sonar's label is sensitive to seeds and weights (Table~\ref{table:difficulty_ranking}). Wine Quality Red and Heart Disease represent the most difficult end of the ranking, primarily due to their high normalized predictive error. At the same time, Glass combines substantial predictive error with the highest normalized cross-validation variability in the benchmark. We also examined the score-based partition through the monotonicity audit described in Section~\ref{sec:SubsetConstruction}. The final grouping preserved the ordering in Equation~\eqref{eq:monotonicity}, with mean baseline macro-F1 of \revised{0.9219}, \revised{0.7789}, and \revised{0.5130} for the Easy, Intermediate, and Hard subsets, respectively.
+
+Overall, the ranking forms a gradual spectrum rather than a strict separation between simple and complex problems. Because small differences can move datasets near subset boundaries, the following analyses examine full profiles rather than labels alone.
+
+Table~\ref{tab:dummy_baselines_supp} reports the macro-F1 achieved by the two dummy classifiers across the 17 eligible datasets, alongside the matched five-seed mean performance of the four non-dummy configurations. The stratified reference ranges from 0.0924 for ten-class Semeion to 0.5970 for binary Parkinsons, while most-frequent prediction achieves 0.0183 and 0.4298, respectively. These differences illustrate that the empirical reference level of macro-F1 varies substantially across datasets with different class compositions. All 17 four-model aggregate means exceed their corresponding stratified references, although this does not imply that every individual configuration or validation fold does so. Notably, Heart Disease and Wine Quality Red achieve relatively low absolute macro-F1 scores (0.2968 and 0.3210), but both outperform their respective stratified references (0.1883 and 0.1613). These findings suggest that raw predictive performance should be interpreted alongside class-prior reference behavior, motivating the chance-corrected ranking sensitivity analysis presented in Section~\ref{sec:chance_sensitivity}.
+
+\subsubsection{Associations with Sample Size and Class Composition}
+\label{sec:metadata_associations}
+
+Table~\ref{tab:metadata_correlations} reports the exploratory dataset-level Spearman correlations described in Section~\ref{sec:Associations}.
+
+\begin{table}[htb!]
+    \centering
+    \caption{Exploratory dataset-level Spearman correlations between dataset descriptors and the error component $E_{d}$, variability component $V_{d}$, and canonical score $D^{\mathrm{pred}}_{d}$ across the 17 eligible datasets.}
+    \label{tab:metadata_correlations}    
+    \begin{tabular}{lrrr}
+        \hline
+        Descriptor & $E_d$ & $V_d$ & $D^{\mathrm{pred}}_d$ \\
+        \hline
+        Sample size         & -0.203 & -0.669 & -0.348 \\
+        Minimum class count & -0.603 & -0.627 & -0.708 \\
+        Number of classes   &  0.352 &  0.056 &  0.332 \\
+        Imbalance ratio     &  0.515 &  0.311 &  0.525 \\
+        \hline
+    \end{tabular}    
+\end{table}
+
+Variability was negatively associated with total sample size ($\rho = -0.669$) and minimum class count ($\rho = -0.627$): datasets with fewer observations overall or in their least represented class tended to show greater dispersion across validation folds. Under the fixed five-fold protocol, these descriptors also reflect the approximate number of observations available in validation folds and their least represented classes. The association of $V_{d}$ with the imbalance ratio was weaker ($\rho = 0.311$), while its correlation with the number of classes was close to zero~($\rho = 0.056$).
+
+Minimum class count was also negatively associated with the error component~($\rho = -0.603$) and the canonical score~($\rho = -0.708$). Thus, associations with class representation were not confined to the variability component. These results support a cautious interpretation of $V_{d}$: it summarizes observed variability under the evaluation protocol, including variation associated with sample size and class composition.
+
+Macro-F1 assigns the same weight to each class regardless of prevalence. Consequently, low or unstable class-level F1 for a sparsely represented category can materially affect the aggregate even when predictions for common categories are more accurate. The positive associations of error with class count and imbalance in Table~\ref{tab:metadata_correlations}, and the negative association with minimum class count, are consistent with this interpretation, but do not identify separate causal contributions. The dummy results also show why one common numerical chance level would be inappropriate across these binary and multiclass tasks.
+
+The retained five-category Cleveland Heart Disease target (0--4) has a minimum class count of 13 and an imbalance ratio of 12.62; the six nominal Wine Quality Red categories (encoded 0--5) have a minimum count of 10 and a ratio of 68.10. As described in Section~\ref{subsec:dataset_pool}, their rarest categories contribute only two or three, and two, validation observations per fold, respectively. In the matched five-seed results, Heart Disease achieves a four-model mean of 0.2968 versus dummy means of 0.1405 (most frequent) and 0.1883 (stratified); Wine Quality Red achieves 0.3210 versus 0.0996 and 0.1613. Their improvements over the stratified reference are therefore 0.1085 and 0.1597 macro-F1 units. These low absolute scores still exceed the measured class-prior references, but leave substantial error relative to perfect prediction. Both datasets remain Hard in the corrected ranking (Section~\ref{sec:chance_sensitivity}).
+
+In the supplementary five-seed analysis, the Spearman association between class count and uncorrected predictive error is 0.371, compared with 0.125 after correction; the corresponding composite-score associations are 0.332 and 0.150. Associations of the composite score with minimum class count change from $-0.730$ to $-0.618$, and with imbalance ratio from 0.554 to 0.441. These are five-seed comparisons, distinct from the historical estimates in Table~\ref{tab:metadata_correlations}. With only 17 datasets and interrelated descriptors, this attenuation is descriptive rather than a causal adjustment.
+
+\subsection{Sensitivity and Robustness Analyses}
+\label{sec:Sensitivity}
+
+\subsubsection{Sensitivity to Chance-Level Performance}
+\label{sec:chance_sensitivity}
+
+Using the saved five-seed evaluations and Equation~\eqref{eq:chance_corrected_difficulty}, the corrected and uncorrected five-seed rankings have Spearman correlation $\rho=0.9608$, mean absolute displacement 1.06 positions, and maximum displacement three positions. Thirteen datasets change rank, but only two change subset (11.76\%): Glass moves from rank 15 (Hard) to 12 (Intermediate), and Sonar from rank 12 (Intermediate) to 13 (Hard). No dataset crosses the Easy--Intermediate boundary. Each ranking retains six Easy, six Intermediate, and five Hard datasets. Table~\ref{tab:chance_rankings_supp} lists all ranks and corrected assignments.
+
+Relative to the historical manuscript ranking in Table~\ref{table:difficulty_ranking}, the corrected five-seed ranking also has $\rho=0.9608$, with mean absolute displacement 0.94 positions and maximum displacement three. Two labels differ: Glass moves from Hard to Intermediate (15 to 12), while Parkinsons moves from Intermediate to Hard (12 to 14). No Easy--Intermediate crossing occurs. This second comparison is not an isolated effect of chance correction: the uncorrected five-seed ranking already exchanges the historical boundary assignments of Parkinsons and Sonar. Reporting both references separates this aggregation-related change from the Glass--Sonar crossing attributable to correction with fixed five-seed inputs.
+
+Heart Disease and Wine Quality Red retain Hard assignments, moving from five-seed ranks 17 and 16 to corrected ranks 16 and 15, respectively. Haberman moves from rank 14 to 17: its mean macro-F1 of 0.5720 is only 0.0705 above its stratified reference of 0.5015, yielding corrected error 0.8586. These examples illustrate how a reference-relative transformation can change local ordering without reversing the broad difficulty pattern. The correction depends on an empirically measured dummy reference and leaves the variability component unchanged.
+
+\subsubsection{Weight Sensitivity and Score Component Ablation}
+
+To examine how component weighting affects the predictive-difficulty characterization, we compared the canonical score,
+$D^{\mathrm{pred}}_d(\alpha) = \alpha \widetilde{E}_d + (1-\alpha)\widetilde{V}_{d}$, at $\alpha=0.70$ with alternative mixed weightings and two single-component endpoints: error-only ($\alpha=1$) and variability-only ($\alpha=0$). All comparisons used the same baseline estimates, 17 datasets, normalized components, and rank-based partition into \textit{Easy}, \textit{Intermediate}, and \textit{Hard} subsets of six, six, and five datasets, respectively. Rank correlations and subset changes were calculated relative to the canonical characterization, with positions ordered from lower to higher scores.
+
+Table~\ref{tab:weight_sensitivity} summarizes the mixed-weight comparisons. Across the four alternative weightings, Spearman correlations ranged from $\rho=0.9583$ to $\rho=0.9926$, indicating strong agreement in the overall ranking. However, every alternative weighting changed at least two subset assignments. Reducing the predictive-error weight to $\alpha=0.51$ or $\alpha=0.60$ moved Parkinsons from \textit{Intermediate} to \textit{Hard} and Sonar from \textit{Hard} to \textit{Intermediate}, preserving 88.24\% of the canonical labels. At $\alpha=0.60$, these datasets exchanged positions 12 and 13, despite an overall rank correlation of $\rho=0.9926$. This illustrates how a small rank change can alter categorical membership at a fixed boundary.
+
+\begin{table}[htbp]
+\centering
+\caption{Sensitivity of the predictive-difficulty characterization to alternative mixed weightings. All comparisons are relative to the canonical predictive-error weight $\alpha=0.70$.}
+\label{tab:weight_sensitivity}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{ccccX}
+\toprule
+$\alpha$ &
+\makecell{Spearman\\$\rho$} &
+\makecell{Subset\\changes} &
+\makecell{Agreement\\(\%)} &
+Datasets crossing boundaries \\
+\midrule
+0.51 & 0.9828 & 2 &  88.24 & Parkinsons, Sonar \\
+0.60 & 0.9926 & 2 &  88.24 & Parkinsons, Sonar \\
+0.70 & 1.0000 & 0 & 100.00 & -- \\
+0.80 & 0.9681 & 2 &  88.24 & Balance Scale, Sonar \\
+0.90 & 0.9583 & 4 &  76.47 &
+Balance Scale, Ionosphere, Semeion, Sonar \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Increasing the predictive-error weight to $\alpha=0.80$ moved Balance Scale from position 9 to position 13, entering \textit{Hard}, while Sonar moved from position 13 to position 12, entering \textit{Intermediate}. At $\alpha=0.90$, these changes persisted, and two additional datasets crossed the \textit{Easy}--\textit{Intermediate} boundary: Ionosphere moved from position 7 to position 6, entering \textit{Easy}, whereas Semeion moved from position 5 to position 7, entering \textit{Intermediate}. Label agreement consequently decreased to 76.47\%. Across the alternative mixed weightings, mean absolute rank displacement ranged from 0.35 to 0.94 positions, with a maximum displacement of four positions.
+
+These results indicate that the broad ordering is stable across the mixed weightings examined, while exact subset membership remains sensitive to the weighting choice. Sonar changed from its canonical \textit{Hard} assignment to \textit{Intermediate} under all four alternative weightings, emphasizing the sensitivity of its boundary position. The continuous scores and ranks therefore provide important context for interpreting the categorical labels.
+
+The endpoint variants isolate the contribution of each component. Table~\ref{tab:score_ablation} reports their rank agreement, subset changes, and absolute rank displacements relative to the canonical score. The error-only ranking remained strongly associated with the canonical ranking ($\rho=0.946$), with a mean absolute displacement of 1.18 positions and a maximum displacement of four. Nevertheless, incorporating variability changed four subset assignments. Semeion moved from error-only position 7 to canonical position 5, entering \textit{Easy}, while Ionosphere moved from position 5 to position 7, entering \textit{Intermediate}. Balance Scale moved from position 13 to position 9, entering \textit{Intermediate}, whereas Sonar moved from position 12 to position 13, entering \textit{Hard}. Variability therefore affects both individual ranks and some subset assignments, despite the strong overall agreement with the error-only ordering.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-component ablation relative to the canonical
+score ($\alpha=0.70$) across 17 datasets. Absolute rank
+displacements are measured relative to the canonical ordering.}
+\label{tab:score_ablation}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Variant & Spearman $\rho$ & Subset changes
+& Mean $|\Delta r|$ & Max.\ $|\Delta r|$ \\
+\midrule
+Error-only ($\alpha=1$)
+& 0.946 & 4 (23.5\%) & 1.18 & 4 \\
+Variability-only ($\alpha=0$) 
+& 0.733 & 7 (41.2\%) & 2.47 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The variability-only ranking differed more substantially ($\rho=0.733$): seven datasets changed subsets, the mean absolute rank displacement was 2.47 positions, and the maximum was ten. Wine Quality Red showed the largest displacement, moving from canonical position 16 to variability-only position 6. Iris moved from position 4 to position 9, while Heart Disease moved from position 17 to position 12. These examples illustrate that low cross-validation variability does not necessarily imply low predictive error, and that comparatively favorable mean performance can coexist with greater fold-to-fold variability.
+
+Taken together, these results indicate that the canonical characterization largely follows the error-based ordering, while the variability component introduces adjustments that can affect subset membership. The strong rank agreement across the tested mixed weightings suggests that the overall ordering is not narrowly dependent on the exact $(0.70,0.30)$ coefficients. However, changes in subset membership support interpreting the groups as partitions of a continuous spectrum. Given the associations of $V_d$ with sample size and minimum class count~(Section~\ref{sec:metadata_associations}), variability-induced adjustments partly reflect dataset composition.
+
+\subsubsection{Sensitivity to Baseline Composition and Tree Regularization}
+\label{sec:baseline_sensitivity}
+
+\paragraph{Matched Five-Seed Baseline Comparison}
+Removing LR from F preserves strong rank agreement ($\rho=0.9559$), but changes 11 ranks and four assignments (23.53\%); mean absolute displacement is 1.06 positions and the maximum is three. Semeion moves from Easy to Intermediate, Ionosphere from Intermediate to Easy, Sonar from Intermediate to Hard, and Parkinsons from Hard to Intermediate. These are matched five-seed comparisons. Table~\ref{table:difficulty_ranking} lists the matched seed-42 DT-only assignments next to the canonical ones.
+
+The family-specific behavior explains why the baseline choice matters. In the five-seed evaluation, Semeion achieves mean macro-F1 0.7458 with DT versus 0.9222 with LR, whereas Anneal achieves 0.8802 versus 0.6904 and Car Evaluation 0.9351 versus 0.7989. Thus, the mixed pool incorporates complementary performance profiles that a DT-only score would omit. Ionosphere's label change despite similar family means (DT 0.8679; LR 0.8640) also illustrates the contribution of variability, panel-specific normalization, and rank boundaries. These findings support retaining the mixed pool for the stated comparative purpose while reporting its sensitivity.
+
+\paragraph{Five-Seed Regularization Effects within Fixed Historical Strata}
+Table~\ref{tab:regularization_fixed_h_strata} summarizes the saved paired effects using H's unchanged memberships; Table~\ref{tab:regularization_dataset_deltas} provides all dataset-level differences. Most stratum means are negative, so pruning does not systematically help on Hard datasets. Minimum leaf sizes and CCP 0.001 produce small, similar changes across strata, with CCP 0.001 near zero. Only CCP 0.01 shows an ordering across strata, and it concerns cost rather than benefit: mean losses decrease from Easy ($-0.0712$; median $-0.0377$) to Intermediate ($-0.0343$; $-0.0182$) and Hard ($-0.0235$; $-0.0079$). This ordering is driven largely by datasets on which unpruned trees already perform well, such as Car Evaluation and Semeion, and therefore partly reflects the role of unpruned-tree performance in the score. Individual effects remain heterogeneous: CCP 0.01 decreases macro-F1 by 0.2470 on Car Evaluation, 0.1699 on Anneal, and 0.1332 on Wine Quality Red, but increases it by 0.0382 on Credit Approval and 0.0364 on Haberman. A minimum leaf size of five improves Balance Scale by 0.0248 on average, while concealing opposite effects under unweighted ($-0.0114$) and balanced ($+0.0610$) fitting. Stratum averages therefore do not prescribe a regularization setting for individual datasets.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean paired validation macro-F1 changes in the unified five-seed evaluation, grouped by fixed historical canonical strata H. Differences are regularized minus matched unpruned trees on the original $[0,1]$ scale; positive values indicate improvement. Each dataset receives equal weight.}
+\label{tab:regularization_fixed_h_strata}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Panel & Easy ($n=6$) & Intermediate ($n=6$) & Hard ($n=5$) \\
+\midrule
+Minimum leaf size 2 & -0.0062 & -0.0040 & -0.0073 \\
+Minimum leaf size 5 & -0.0152 & -0.0122 & -0.0161 \\
+CCP 0.001 & -0.0024 & +0.0001 & -0.0029 \\
+CCP 0.01 & -0.0712 & -0.0343 & -0.0235 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig08.png}
+    \caption{Effects of decision-tree regularization on validation macro-F1 across the fixed canonical difficulty strata. Each point represents the dataset-level mean paired difference between a regularized and an unpruned tree configuration, with positive values indicating improved predictive performance. Horizontal black lines indicate stratum medians, and the dashed line marks zero change. The four panels correspond to minimum leaf sizes of 2 and 5 and cost-complexity pruning strengths of 0.001 and 0.01. Stratum membership remains fixed according to the canonical mixed DT/LR characterization.}
+    \label{fig:regularization_strata_effects}
+\end{figure}
+
+When rankings are reconstructed separately for the regularized panels, agreement with the five-seed unpruned DT-only ranking ranges from $\rho=0.9142$ to $0.9975$. CCP 0.001 preserves all DT-only assignments, while CCP 0.01 changes four and displaces one dataset by six positions. Relative to mixed F, CCP 0.01 changes six assignments. These alternative rankings differ from the fixed H grouping used for the performance deltas in Table~\ref{tab:regularization_fixed_h_strata}.
+
+\paragraph{Historical Seed-42 Sensitivity Reference}
+For continuity, Tables~\ref{tab:dt_baseline_sensitivity} and~\ref{tab:dt_regularization_effects} report the historical seed-42 results.
+
+Following the procedure described in Section~\ref{sec:SensitivityToBaselineComposition}, Table~\ref{tab:dt_baseline_sensitivity} reports agreement with both the canonical mixed-baseline characterization and the original DT-only characterization. Removing logistic regression preserved strong rank agreement with the canonical score ($\rho=0.9534$), with a mean absolute displacement of 1.06 positions and a maximum displacement of four. However, four datasets (23.5\%) changed subsets. Semeion moved from canonical position 5 to DT-only position 7, entering \textit{Intermediate}, whereas Ionosphere moved from position 7 to position 6, entering \textit{Easy}. Balance Scale moved from position 9 to position 13, entering \textit{Hard}, while Sonar moved from position 13 to position 12, entering \textit{Intermediate}. The broad ordering therefore persisted without logistic regression, although individual subset assignments remained sensitive to baseline composition.
+
+\begin{table}[htb!]
+\centering
+\caption{Historical seed-42 sensitivity to baseline composition and tree regularization across 17 datasets. Rank displacements and subset changes are measured relative to the reference indicated in each block. Each DT-only panel contains an unweighted and a class-balanced tree.}
+\label{tab:dt_baseline_sensitivity}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+DT-only panel &
+\makecell{Spearman\\$\rho$} &
+\makecell{Subset\\changes} &
+\makecell{Mean\\$|\Delta r|$} &
+\makecell{Max.\\$|\Delta r|$} \\
+\midrule
+\multicolumn{5}{l}{\textit{Reference: canonical DT/LR panel}} \\
+Original DT-only & 0.9534 & 4 (23.5\%) & 1.06 & 4 \\
+Minimum leaf size 2 & 0.9338 & 4 (23.5\%) & 1.29 & 4 \\
+Minimum leaf size 5 & 0.9510 & 2 (11.8\%) & 1.06 & 3 \\
+CCP 0.001 & 0.9632 & 2 (11.8\%) & 0.94 & 3 \\
+CCP 0.01 & 0.9216 & 6 (35.3\%) & 1.53 & 4 \\
+\midrule
+\multicolumn{5}{l}{\textit{Reference: original DT-only panel}} \\
+Minimum leaf size 2 & 0.9779 & 0 (0.0\%) & 0.47 & 3 \\
+Minimum leaf size 5 & 0.9828 & 2 (11.8\%) & 0.59 & 2 \\
+CCP 0.001 & 0.9975 & 2 (11.8\%) & 0.12 & 1 \\
+CCP 0.01 & 0.9485 & 2 (11.8\%) & 0.94 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The regularized DT-only panels also remained strongly associated with the canonical ranking, with correlations ranging from 0.9216 to 0.9632. Their agreement with the original DT-only ranking was higher, ranging from 0.9485 to 0.9975. A minimum leaf size of 2 preserved all original DT-only subset assignments despite some within-subset reordering. A minimum leaf size of 5 and CCP 0.001 each changed two assignments: Balance Scale moved from \textit{Hard} to \textit{Intermediate}, while Sonar moved in the opposite direction. For CCP 0.001, these changes resulted solely from swapping positions 12 and 13. This illustrates how nearly identical rankings can still produce different assignments at a fixed subset boundary.
+
+The larger pruning parameter, CCP 0.01, produced the greatest departure among the tested regularization settings. Relative to the original DT-only ranking, Car Evaluation moved from position 4 to position 9, entering \textit{Intermediate}, while Credit Approval moved from position 8 to position 6, entering \textit{Easy}. Although only these two datasets changed subsets relative to the original DT-only panel, six assignments differed from the canonical characterization. The distinction between these references is therefore important: comparison with the canonical panel reflects both the removal of logistic regression and the change in tree regularization.
+
+Table~\ref{tab:dt_regularization_effects} summarizes the accompanying changes in predictive performance and tree structure relative to the original DT-only panel. All tested settings reduced average tree size and depth. CCP 0.001 reduced the mean node count by 38.39 and mean depth by 0.61, while the mean macro-F1 difference was only $-0.0009$. Minimum leaf sizes of 2 and 5 produced mean macro-F1 differences of $-0.0062$ and $-0.0134$, respectively. CCP 0.01 yielded the largest average structural reductions, but also the largest mean macro-F1 decrease ($-0.0450$). Its dataset-level macro-F1 differences ranged from $-0.2386$ to $+0.0406$, indicating heterogeneous effects across datasets.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical seed-42 mean changes across the 17 datasets relative to the
+original DT-only panel. Differences are computed as regularized
+minus original; negative structural differences indicate
+smaller or shallower trees. Macro-F1 differences are reported
+on the original $[0,1]$ scale.}
+\label{tab:dt_regularization_effects}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+DT-only panel &
+\makecell{Mean\\$\Delta$ macro-F1} &
+\makecell{Mean\\$\Delta$ nodes} &
+\makecell{Mean\\$\Delta$ depth} &
+\makecell{Mean\\$\Delta$ leaves} \\
+\midrule
+Minimum leaf size 2 & -0.0062 & -33.67  & -1.06 & -16.83 \\
+Minimum leaf size 5 & -0.0134 & -82.55  & -2.80 & -41.27 \\
+CCP 0.001           & -0.0009 & -38.39  & -0.61 & -19.19 \\
+CCP 0.01            & -0.0450 & -141.87 & -5.85 & -70.93 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Overall, the broad predictive-difficulty ordering persisted after removing logistic regression and under the tested tree regularization settings, even when tree structure changed substantially. Exact ranks and subset assignments were less stable, particularly under CCP 0.01. The characterization therefore remains conditional on the chosen baseline configurations.
+
+\subsubsection{Robustness to Cross-Validation Partitioning}
+\label{sec:cv_seed_robustness}
+
+We evaluated all 17 eligible datasets under each of the five cross-validation seeds. For each seed, we recomputed predictive error and cross-validation variability using the same baseline configurations on new partitions of the same observations.
+
+Relative to the canonical seed-$42$ ranking, the Spearman rank correlations obtained for the four alternative seeds ranged from $0.9877$ to $0.9926$, with a mean correlation of $0.9902$. Moreover, the largest absolute rank displacement observed for any dataset was two positions. These results indicate that changing the random cross-validation partitions produces only minor local rearrangements of the ranking rather than substantial changes in the overall predictive-difficulty ordering.
+
+Figure~\ref{fig:cv_seed_rank_stability} illustrates the rank trajectories across the evaluated seeds. Most datasets remain at the same position or move by only one rank. The most stable regions correspond to datasets located clearly inside their respective difficulty ranges, whereas the largest movements occur around the Intermediate--Hard transition.
+
+Although the global ranking remained stable, the discrete subset labels exhibited localized boundary sensitivity. Across the four alternative seeds, only three datasets changed category at least once: Anneal, Parkinsons, and Sonar. Anneal changed from its canonical subset in one of the four alternative seeds, Parkinsons in three, and Sonar in all four. Importantly, these datasets occupy consecutive positions around the canonical Intermediate--Hard boundary. No dataset located clearly inside the Easy or Hard regions exhibited repeated cross-subset movement.
+
+Sonar stayed within two ranks of its canonical position while crossing the Intermediate--Hard boundary under all four alternative seeds. For such boundary cases, the continuous difficulty score and rank provide useful context for interpreting the subset label.
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=\textwidth]{fig02.png}
+    \caption{Predictive-difficulty rank trajectories across alternative cross-validation partition seeds. Dashed horizontal lines indicate the boundaries between the Easy, Intermediate, and Hard subsets under the canonical characterization. The overall ranking remains highly stable, while the largest variations are concentrated near the Intermediate--Hard boundary.}
+    \label{fig:cv_seed_rank_stability}
+\end{figure}
+
+\paragraph{Five-Seed Aggregated Ranking}
+\label{sec:five_seed_aggregated_ranking}
+
+The five-seed aggregate F exhibits high agreement with the historical canonical ranking H: Spearman's \revised{$\rho=0.9951$}, mean absolute rank displacement 0.2353 positions, and maximum absolute displacement one position. Four datasets change rank. Credit Approval moves from rank 8 to 7 and Ionosphere from 7 to 8, both remaining Intermediate. Parkinsons moves from rank 12 (Intermediate) to 13 (Hard), while Sonar moves from rank 13 (Hard) to 12 (Intermediate). These are the only two stratum changes (2/17, or 11.76\%); there is no Easy--Intermediate crossing. The three subset sizes remain 6/6/5. The same rank and label comparison is obtained for U versus F because H and U have identical ranks and assignments. The matched U--F comparison supports interpreting these boundary exchanges as sensitivity to aggregation within the unified evaluation, whereas H--F score differences also reflect the distinct historical execution.
+
+These results distinguish global rank stability from invariance of categorical labels. A one-position exchange is sufficient to move Parkinsons and Sonar across the fixed Intermediate--Hard boundary. This comparison uses the original, uncorrected score; the separate chance-correction comparison in Section~\ref{sec:chance_sensitivity} holds the five-seed inputs fixed and examines a different source of sensitivity.
+
+\paragraph{Dataset-Level Label Stability}
+\label{sec:dataset_label_stability}
+
+Table~\ref{table:difficulty_ranking} reports how often each canonical label is retained across seeds and mixed weightings: 14 datasets retain their label under all five seeds, whereas Anneal does so in 4/5 seeds, Parkinsons in 2/5, and Sonar only at seed 42. Table~\ref{tab:seed_weight_label_stability} complements these counts with agreement relative to the five-seed aggregate F, under which Sonar's Intermediate label is retained in 4/5 weightings. Both views identify the same boundary datasets and support reporting continuous scores and ranks alongside categorical assignments.
+
+\subsubsection{Sensitivity to Sample Size}
+\label{sec:sample_size_sensitivity}
+
+All 10,500 planned evaluations completed successfully. Figure~\ref{fig:magic_sample_size_sensitivity} illustrates the effects of increasing sample size from 200 to 10,000 observations in the MAGIC case study. Mean macro-F1 increases from \revised{0.7282}
+to \revised{0.7783}, corresponding to an 18.44\% reduction in predictive error (from \revised{0.2718} to \revised{0.2217}). Within-CV variability decreases more substantially, from \revised{0.0702} to \revised{0.0091} (86.97\%), while fixed-reference predictive difficulty declines from \revised{0.5211} to \revised{0.2168} (58.40\%). Under the fixed normalization, the variability component accounts algebraically for 83.18\% of the observed score reduction despite its smaller nominal weight. This decomposition describes the score's numerical behavior rather than establishing a causal contribution.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig09.png}
+    \caption{Sample-size sensitivity on MAGIC Gamma Telescope. Left to right: predictive error $E$, within-CV variability $V$, and fixed-reference predictive difficulty. Five class-stratified sequences contain nested samples at the seven displayed sizes (logarithmic horizontal axes). Each sample combines four DT/LR configurations evaluated using five CV seeds, each with three repetitions of five-fold CV. Gray lines show sequence-level summaries; blue markers show their means and bars indicate $\pm1$ between-subsample standard deviation, not confidence intervals or variation among CV-seed means. All vertical quantities are dimensionless. Difficulty retains the 0.70/0.30 weights and fixed normalization extrema from the unified five-seed 17-dataset reference, without clipping or assigning MAGIC a stratum.}
+    \label{fig:magic_sample_size_sensitivity}
+\end{figure}
+
+Within-CV variability and fixed-reference difficulty decrease at every successive sample size, whereas predictive error is not strictly monotonic. Between 1,000 and 1,500 observations, mean error increases slightly by \revised{0.0010}, even as variability and difficulty decline. Across the five subsampling sequences, variability decreases in 29 of 30 adjacent comparisons, while difficulty decreases in all 30. The dispersion of predictive error across subsampling sequences also becomes substantially smaller, decreasing from \revised{0.0268} to \revised{0.0017} between the smallest and largest samples. Moreover, the four baseline configurations exhibit different responses: both decision-tree variants improve consistently across the evaluated sizes, whereas the logistic-regression variants achieve their lowest mean error at 1,000 observations. Thus, reduced cross-validation variability does not necessarily imply continuous predictive improvement for every model family.
+
+These findings reinforce the interpretation of $V$ as an evaluation-protocol-dependent measure of cross-validation dispersion that is strongly influenced by sample availability: in this case, the variability component accounts for most of the reduction in the score as sample size increases. Because training and validation partitions grow simultaneously, the experiment cannot fully disentangle improvements in learning from changes in validation-sampling noise or sample composition. As a single-dataset case study, this analysis illustrates sample-size sensitivity rather than a general relationship between dataset size and predictive difficulty.
+
+\subsection{Subset Profiles}
+\label{sec:SubsetProfiles}
+
+Although we constructed the three subsets using predictive difficulty, their profiles also describe baseline performance disagreement and computational burden. Figure~\ref{fig:subset_profiles} compares the normalized values of these three dimensions for the eligible datasets.
+
+Computational burden varied across the three subsets. Semeion, assigned to the Easy subset, presented the highest computational-burden score ($D^{\mathrm{comp}}=0.802$). This result was mainly driven by the highest average baseline runtime and a comparatively large induced-tree size. Wine Quality Red had the second-highest computational burden ($D^{\mathrm{comp}}=0.592$), mainly because it generated the largest baseline decision trees in the benchmark. Anneal also exhibited a comparatively high computational burden ($D^{\mathrm{comp}}=0.339$), while Iris presented the lowest score ($D^{\mathrm{comp}}=0.003$).
+
+These profiles illustrate how favorable predictive performance can coexist with comparatively expensive model evaluations or larger induced trees. Several datasets in the Hard subset, including Sonar, Glass, Haberman, and Heart Disease, exhibited relatively low computational-burden scores despite their high predictive-difficulty scores.
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig03.png}
+    \caption{Predictive difficulty, baseline performance disagreement, and computational burden of the eligible datasets. Baseline
+    disagreement summarizes the range of mean macro-F1 across DT, DT-balanced, LR, and LR-balanced. Original difficulty increases from top to bottom, and white horizontal separators indicate transitions between Easy, Intermediate, and Hard subsets.}
+    \label{fig:subset_profiles}
+\end{figure}
+
+The Easy subset showed favorable predictive-difficulty scores, driven by low predictive error, low cross-validation variability, or a favorable combination of both. Banknote Authentication had the minimum predictive-difficulty score and negligible baseline disagreement. Breast Cancer, Tic-Tac-Toe, and Iris also exhibited low predictive difficulty and relatively low computational burden. Semeion and Car Evaluation showed comparatively high baseline disagreement, with normalized scores of $0.60$ and $0.54$, respectively. Semeion simultaneously exhibited the largest computational burden in the benchmark. These cases illustrate the range of baseline performance differences and computational requirements within the Easy subset.
+
+The Intermediate subset displayed varied characterization profiles. Ionosphere and Credit Approval combined relatively favorable predictive difficulty with low-to-moderate baseline disagreement. Balance Scale and Anneal exhibited the two highest normalized baseline-disagreement scores in the benchmark~($0.94$ and $1.00$, respectively), indicating substantial gaps between the best and worst of the four evaluated baseline configurations. These gaps can reflect differences between DT and LR, class-weighting configurations, or both. Cylinder Bands showed comparatively low baseline disagreement but higher predictive instability. Parkinsons occupied the upper region of the Intermediate subset primarily because of its high cross-validation variability while remaining computationally inexpensive.
+
+Datasets in the Intermediate subset therefore reached similar predictive-difficulty levels through different combinations of predictive error and cross-validation variability. Their baseline disagreement scores provide additional context for comparing these profiles. In particular, the large ranges observed for Anneal and Balance Scale motivate examining which baseline configurations account for their performance gaps.
+
+The Hard subset comprised Sonar, Haberman, Glass, Wine Quality Red, and Heart Disease. Heart Disease and Wine Quality Red occupied the most difficult end of the predictive spectrum, mainly due to their high normalized predictive-error scores. Glass combined substantial predictive error with the highest normalized cross-validation variability among the eligible datasets. Haberman also showed unfavorable values for both components, whereas Sonar sat on the boundary of the Hard subset and remained close to the most difficult datasets in the Intermediate subset.
+
+Normalized baseline-disagreement scores in the Hard subset ranged from about 0.28 to 0.40, and several datasets showed low computational-burden scores. These profiles show that high predictive difficulty can coexist with comparatively small performance gaps across the evaluated baseline configurations and modest computational requirements.
+
+Table~\ref{table:QualitativeSubsetProfiles} summarizes the main interpretation of the three groups.
+
+\begin{table}[htb!]
+\centering
+\caption{Qualitative interpretation of the resulting difficulty subsets.}
+\label{table:QualitativeSubsetProfiles}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}
+>{\raggedright\arraybackslash}p{2.1cm}
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}X
+@{}}
+\toprule
+\textbf{Subset} &
+\textbf{Predictive profile} &
+\textbf{Experimental interpretation} \\
+\midrule
+
+Easy &
+Low predictive difficulty, generally associated with low predictive error, low cross-validation variability, or both. &
+Provides benchmarks at the favorable end of the observed difficulty range, with varying baseline disagreement and computational burden. \\
+
+\addlinespace[0.4em]
+
+Intermediate &
+Moderate predictive difficulty arising from intermediate predictive error, instability, or a combination of both. &
+Provides benchmarks with varied error--variability profiles, including cases with large performance gaps among the evaluated
+baseline configurations. \\
+
+\addlinespace[0.4em]
+
+Hard &
+High predictive difficulty resulting from unfavorable predictive error, cross-validation instability, or both. &
+Provides benchmarks at the challenging end of the observed difficulty range under the baseline evaluation protocol. \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Decision Tree Profiles across Difficulty Strata}
+\label{sec:tree_profiles}
+
+Section~\ref{sec:Profiles} summarizes default-tree profiles within H's strata. Because 15 of the 17 datasets reach mean training macro-F1 of 1.0, the training--validation gap largely restates validation error (median validation macro-F1 of 0.924, 0.806, and 0.569 for Easy, Intermediate, and Hard), so we focus on structural profiles.
+
+Median depths are 9.23, 11.60, and 11.67, median leaf counts are 45.17, 59.77, and 78.87, and median fractions of leaves containing at most five training observations are 62.9\%, 70.6\%, and 82.9\% for Easy, Intermediate, and Hard, respectively. The Hard profile differs more clearly in sparsely populated leaves than in depth, but ranges overlap substantially (Figure~\ref{fig:tree_profiles}): Easy Semeion averages 215.5 leaves, whereas Hard Sonar averages 17.9. Leaf count is also associated with sample size (Spearman $\rho=0.679$; median sample counts of 1165, 582.5, and 303), so raw leaf counts are not size-adjusted measures of complexity.
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=0.95\linewidth]{fig04.png}
+    \caption{Predictive performance and structural profiles of default decision trees across canonical difficulty strata.
+    Colored points represent dataset-level means over 15 cross-validation fits. Black vertical segments indicate the first--third quartile interval across dataset means, and horizontal segments mark the median. Horizontal offsets separate observations and have no numerical meaning.}
+    \label{fig:tree_profiles}
+\end{figure}
+
+\newpage
+\subsubsection{Optimal Tree Induction Strategies across Difficulty Strata}
+\label{sec:optimal_trees}
+
+All 5,100 evaluations completed successfully: 1,275 for each solver and each of the two matched CART configurations, covering all 17 datasets without exclusions, timeouts, failed fits, or missing predictions. MurTree reported certified optimal solutions in all 1,275 cases within its restricted search space. All 1,275 Quant-BnB solutions were feasible but uncertified; normal termination was not interpreted as proof of optimality. All returned trees had depth two; Quant-BnB used three decision nodes, while MurTree and matched CART used two or three. \revised{Table~\ref{tab:additional_tree_strata} reports solver and matched CART performance and dataset-level gain dispersion under canonical U.}
+
+\begin{table}[htbp]
+\centering
+\caption{\revised{Depth-two solvers versus their own representation-matched CART baselines, grouped by canonical U. Performance columns are equally weighted dataset means of five-seed validation macro-F1. Gain is solver minus matched CART. Median and sample SD describe variation across datasets, not CV folds. MurTree is certified only within its constrained search space; Quant-BnB is feasible but uncertified.}}
+\label{tab:additional_tree_strata}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+\revised{Solver} & \revised{Stratum} & \revised{$n$} & \revised{Solver F1} & \revised{CART F1} & \revised{Mean gain} & \revised{Median gain} & \revised{SD gain} \\
+\midrule
+\revised{MurTree} & \revised{Easy} & \revised{6} & \revised{0.6613} & \revised{0.6536} & \revised{0.0077} & \revised{0.0034} & \revised{0.0151} \\
+\revised{MurTree} & \revised{Intermediate} & \revised{6} & \revised{0.6776} & \revised{0.6556} & \revised{0.0220} & \revised{0.0144} & \revised{0.0325} \\
+\revised{MurTree} & \revised{Hard} & \revised{5} & \revised{0.4346} & \revised{0.4117} & \revised{0.0229} & \revised{0.0258} & \revised{0.0269} \\
+\revised{Quant-BnB} & \revised{Easy} & \revised{6} & \revised{0.6603} & \revised{0.6546} & \revised{0.0057} & \revised{0.0067} & \revised{0.0098} \\
+\revised{Quant-BnB} & \revised{Intermediate} & \revised{6} & \revised{0.6700} & \revised{0.6514} & \revised{0.0185} & \revised{0.0102} & \revised{0.0245} \\
+\revised{Quant-BnB} & \revised{Hard} & \revised{5} & \revised{0.4357} & \revised{0.4188} & \revised{0.0170} & \revised{0.0263} & \revised{0.0291} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\revised{The gain from the depth-two solvers tended to be smaller on Easy datasets, although the contrast was within the dataset-level variability of this pool (Table~\ref{tab:additional_tree_strata}). MurTree has an Easy-versus-Non-Easy contrast of 0.0146 macro-F1, with exact directional $p=0.1311$ (1622/12,376 assignments) and complementary two-sided $p=0.2646$. Quant-BnB has an Easy-versus-Non-Easy contrast of 0.0121 macro-F1, with exact directional $p=0.1416$ (1753/12,376 assignments) and complementary two-sided $p=0.2826$. These results do not establish a general relationship and are not evidence of equivalence. Individual effects span -0.0283 to 0.0729; Anneal and Sonar have the largest gains for both solvers, with Cylinder Bands particularly influential for MurTree and Parkinsons for Quant-BnB. Both solvers lose to CART on Iris, Credit Approval and Haberman (Table~\ref{tab:optimal_dataset_deltas}).}
+
+\revised{Under F, only Parkinsons and Sonar exchange Intermediate and Hard membership. MurTree's mean gains become 0.0270 (Intermediate) and 0.0168 (Hard), reversing their U ordering. Easy membership and the pooled Non-Easy group are unchanged, so the contrast and permutation results are identical by construction, not independent robustness evidence. MurTree leave-one-dataset-out contrasts range from 0.0096 to 0.0192. Quant-BnB leave-one-dataset-out contrasts range from 0.0083 to 0.0167. A monotonic increase in optimization benefit with difficulty is therefore not established.}
+
+\revised{This post hoc analysis is exploratory: strata contain only six, six and five datasets, and the pool was not randomly sampled from all classification problems. Difficulty labels and matched CART gains share related predictive-performance information. Exchangeability under arbitrary label assignments may not hold strictly; permutation p-values describe the evaluated pool under that reference assumption, not a causal or universal relationship.}
+
+Computational behavior does not follow predictive difficulty monotonically. Quant-BnB's mean process wall times are 13.865, 13.521, and 9.364 seconds across Easy, Intermediate, and Hard; its largest dataset mean is 32.969 seconds on Easy Semeion. MurTree averages approximately 0.084--0.085 seconds across strata. Maximum observed process times are 0.629 seconds for MurTree and 43.427 seconds for Quant-BnB, and maximum job committed memory is 9.64 and 487.16 MiB, respectively, below the prescribed limits. These measurements demonstrate feasibility under the tested constraints, not a language-independent optimizer speed comparison: Julia startup and compilation are included, and the search representations differ. Hard datasets need not be the most computationally demanding.
+
+Because the additional inductors do not enter the score, these comparisons are external to its construction, although they reuse the same datasets, targets, and partitions (Section~\ref{sec:ThreatsToValidity}). Training-error optimality need not translate into higher validation macro-F1, and the comparison is further constrained by the depth limit, coarse thresholds, and uncertified Quant-BnB termination.
+
+\section{Cross-Model Consistency of Dataset Difficulty Rankings}
+\label{sec:cross_model_validation}
+
+We examined whether SVM-RBF and RIPPER, two classifiers outside the baseline families used to construct the predictive-difficulty score, produced similar dataset rankings under the same evaluation protocol. We also compared mean macro-F1 across the original Easy, Intermediate, and Hard groups for each classifier family.
+
+\subsection{Experimental Setup}
+\label{subsec:cross_model_setup}
+
+We considered four classifier families: Decision Tree (DT), Logistic Regression (LR), Support Vector Machine with a radial basis function kernel (SVM-RBF), and RIPPER, a rule-based classifier. DT and LR correspond to the original baseline families used to construct the predictive-difficulty score, each represented by fixed reference and class-balanced configurations. We introduced SVM-RBF and RIPPER as additional models to assess cross-family consistency, with RIPPER extending the analysis to interpretable, rule-based classification.
+
+SVM-RBF was implemented using scikit-learn's \texttt{SVC} classifier with \texttt{kernel="rbf"}, $C=1.0$, \texttt{gamma="scale"}, and \texttt{class\_weight=None}. We imputed numerical features using the training-fold median and standardized them with \texttt{StandardScaler}. We imputed categorical features with the most frequent category and then one-hot encoded them, ignoring unknown categories during transformation.
+
+We implemented RIPPER using the Python package \texttt{wittgenstein} (version 0.3.5), developed by Moscovitz~\cite{moscovitz2026wittgenstein}, which implements the RIPPER rule-induction algorithm~\cite{cohen1995fast}. The classifier was initialized with \texttt{random\_state=42}, retaining the library's default hyperparameters, including $k=2$, \texttt{prune\_size=0.33}, \texttt{dl\_allowance=64}, and \texttt{n\_discretize\_bins=10}. No explicit limits were imposed on the number of rules or rule conditions. We used a custom scikit-learn-compatible wrapper to integrate the RIPPER classifier into the evaluation pipeline. We imputed numerical and categorical missing values using training-fold medians and modes, respectively, while preserving their original feature types.
+
+\revised{The RIPPER adapter was extracted from the supplied historical notebook \texttt{Methodology\_Only\_Tree.ipynb}; archived source cells and an AST comparison document preservation of the original definitions. Here, recovery refers to source extraction, not restoration of the historical software environment. In this implementation,} the external pipeline performs training-fold median/mode imputation while preserving numeric and nominal feature types; it does not discretize, standardize, or one-hot encode RIPPER inputs. Discretization is internal to \texttt{wittgenstein} 0.3.5. Its \texttt{BinTransformer}, with \texttt{n\_discretize\_bins=10} and the default pandas engine, selects numeric predictors having more than ten distinct training values. It uses quantile-based \texttt{pandas.qcut}, drops duplicate cut points and empty bins, and falls back to equal-width \texttt{pandas.cut} if fewer than two occupied quantile bins result. The outer intervals extend to negative and positive infinity. Binned predictors enter rule induction as interval-membership conditions, whereas low-cardinality numeric predictors remain discrete values. Imputation values and interval boundaries are learned from the training partition only; prediction reuses the fitted transformation without estimating boundaries from validation data. In multiclass tasks, each one-versus-rest RIPPER estimator performs this internal preprocessing on its training input.
+
+These choices are part of the evaluated RIPPER configuration. For predictors that are binned, interval representation can remove within-bin distinctions and constrain the conditions available to rule induction, unlike the continuous representations used by the other classifiers. The comparison therefore concerns the complete model-and-preprocessing configurations, not an isolated effect of the induction algorithm. RIPPER remains a cross-model reference and does not enter the four-model canonical difficulty score.
+
+\revised{All primary cross-model results in this section use the saved unified seed-42 evaluations generated under Python 3.12.14, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1, scikit-learn 1.9.0, and wittgenstein 0.3.5. The analysis reuses these completed evaluations; no new classifier training was required for this revision.}
+
+For multiclass datasets, RIPPER was extended using scikit-learn's \texttt{OneVsRestClassifier}, with one binary classifier trained per class against all remaining classes. We assigned predictions to the class with the highest positive-class probability estimate, ensuring a single label even when multiple classifiers predicted positive, or none did. Ties were resolved according to the class ordering used by scikit-learn. Binary datasets were evaluated directly without the one-vs-rest wrapper.
+
+\revised{The analysis includes the same 17 eligible datasets as canonical U. All six configurations were evaluated on the same 255 stored training and validation partitions: three repetitions of stratified five-fold cross-validation with partition seed 42. Validation of the 1,530 saved fold records confirms matching dataset fingerprints, sample ordering, target encoding, repetition/fold identifiers, and shared training/test index arrays across configurations. Preprocessing was fitted on each training partition only. Historical SVM-RBF/RIPPER fold alignment remains unverifiable and is not used as evidence of pairing here.}
+
+\revised{DT and LR each use the mean of their reference and class-balanced configuration summaries from the unified evaluation. For each configuration, we compute the mean and sample standard deviation of its 15 validation macro-F1 scores; we then average each summary equally across the two configurations. SVM-RBF and RIPPER each use one unified configuration. Thus all four families were evaluated in the unified experiment, and the present analysis reuses only those saved unified results. All three cross-model figures use this source and canonical U ranks and strata; historical DT/LR or SVM-RBF/RIPPER measurements are not mixed into them.}
+
+\revised{For each family, we combine independently min--max-normalized error and within-CV variability over the 17 datasets with weights 0.70 and 0.30. Scores are ordered from easiest to hardest; exact ties are resolved by higher mean macro-F1, lower variability, and dataset name. Spearman correlations compare these ordinal ranks with canonical U ranks. We retain the original two-sided, unadjusted asymptotic Spearman test across 17 datasets. The p-values are descriptive approximations for this small, selected pool; CV folds are not treated as independent observations.}
+
+\subsection{Cross-Model Ranking Consistency}
+\label{subsec:cross_model_ranking}
+
+Figure~\ref{fig:cross_model_ranking} compares the original dataset difficulty ranking against the rankings obtained from the four classifier families. All models showed strong positive correlations, suggesting that the relative ordering of dataset difficulty remains largely consistent across classification approaches.
+
+\revised{From the verified unified results, SVM-RBF achieved $\rho=0.951$ ($p=4.792\times10^{-9}$), and RIPPER achieved $\rho=0.956$ ($p=2.206\times10^{-9}$), over all 17 datasets. These values were recalculated from saved fold scores. They coincide with the historical rank correlations, but the primary evidence now comes entirely from verified unified evaluations. The previously stated unified values 0.939 and 0.978 were not reproduced under the original family-specific difficulty definition and have been corrected.}
+
+\revised{DT and LR yielded $\rho=0.953$ ($p=3.285\times10^{-9}$) and $\rho=0.971$ ($p=1.100\times10^{-10}$), respectively. These are internal consistency comparisons because both families contribute to U. Agreement for the two additional families supports consistency within this dataset pool and these configurations, not universal classifier-independent difficulty.}
+
+The correlations for SVM-RBF and RIPPER indicate that their family-specific difficulty scores largely reproduced the original ordering of these 17 datasets. Because predictive error carries most of the weight in each score, this agreement may partly reflect the wide differences in macro-F1 across datasets that all four families encountered.
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{fig05.png}
+    \caption{\revised{Agreement of canonical U ranks with unified seed-42 family-specific difficulty ranks over 17 datasets. DT/LR summaries equally average two configurations. The legend reports recalculated Spearman correlations and two-sided asymptotic p-values; the dashed diagonal denotes perfect agreement.}}
+    \label{fig:cross_model_ranking}
+\end{figure}
+
+\subsection{Predictive Performance across Difficulty Groups}
+\label{subsec:cross_model_performance}
+
+To further assess the relevance of the original difficulty categories, we examined predictive performance separately for the Easy, Intermediate, and Hard datasets. Figure~\ref{fig:cross_model_groups} presents the distribution of mean macro-F1 scores across these groups for each classifier family.
+
+\revised{All four families retained the Easy $>$ Intermediate $>$ Hard ordering of dataset-weighted mean macro-F1. The respective means were 0.909, 0.781, 0.509 for DT; 0.935, 0.777, 0.517 for LR; 0.966, 0.754, 0.508 for SVM-RBF; and 0.875, 0.709, 0.383 for RIPPER. Each dataset receives equal weight within its canonical stratum (6, 6, and 5 datasets).}
+
+\revised{The DT and LR decreases are expected by construction (Section~\ref{sec:ThreatsToValidity}); the same ordering for SVM-RBF and RIPPER provides descriptive cross-model evidence. SVM-RBF has the highest Easy-stratum mean macro-F1 (0.966), independently reproduced from the unified results.}
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=0.85\linewidth]{fig06.png}
+    \caption{\revised{Unified seed-42 mean macro-F1 by canonical U stratum and family. Each point represents one dataset; boxes show the median and interquartile range, with whiskers extending to the most extreme observations within 1.5 interquartile ranges. All observations are displayed. Stratum sizes are 6, 6, and 5.}}
+    \label{fig:cross_model_groups}
+\end{figure}
+
+\revised{Individual datasets still differ across model families (Figure~\ref{fig:cross_model_heatmap}). Semeion achieves 0.95 with SVM-RBF, 0.75 with DT, and 0.73 with RIPPER. Anneal achieves 0.89 with DT and 0.83 with RIPPER, compared with 0.55 with SVM-RBF. Sonar achieves 0.85 with SVM-RBF, 0.70 with DT, and 0.58 with RIPPER. All examples use unified seed-42 means.}
+
+Semeion requires a specific qualification: although its 256 predictors are stored numerically, the audited data contain only binary values 0 and 1 and no missing predictor values. Consequently, these predictors do not meet RIPPER's more-than-ten-distinct-values criterion and are not quantile-discretized. Its observed performance difference on Semeion therefore cannot be attributed to loss of numerical resolution from that binning mechanism. The high-dimensional binary representation and the rule-learning and one-versus-rest configuration remain relevant aspects of the comparison, but their individual contributions were not isolated.
+
+These differences show that high agreement in overall difficulty rankings does not imply equivalent predictive behavior across datasets. Rather, the results suggest that the proposed characterization reflects general patterns of predictive difficulty while remaining sensitive to the characteristics and inductive biases of individual model families.
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig07.png}
+    \caption{\revised{Unified seed-42 mean macro-F1 across 17 datasets, ordered by canonical U difficulty. DT/LR values equally average reference and balanced configurations. Row labels show U strata; white separators mark stratum boundaries. All four families use verified shared partitions.}}
+    \label{fig:cross_model_heatmap}
+\end{figure}
+
+Overall, the additional experiments show that the proposed dataset characterization is substantially consistent across the evaluated model families, including an interpretable rule-based classifier.
+
+\section{Practical Implications and Future Directions}
+\label{sec:CrossDatasetImplications}
+
+The proposed characterization makes the predictive-difficulty composition of a benchmark pool explicit. The \textit{Easy}, \textit{Intermediate}, and \textit{Hard} strata can therefore support the selection of datasets spanning different regions of the observed difficulty range. The default-tree analysis illustrates a descriptive application of this organization: comparing predictive performance, tree structure, and leaf occupancy across strata while retaining dataset-level variation. \revised{The depth-two MurTree and Quant-BnB comparisons provide a second illustration of stratified evaluation. Gains tended to be smaller on Easy datasets, but the small strata, dataset-level dispersion and sensitivity of Intermediate--Hard ordering to alternative labels limit this evidence. The usefulness of organizing these comparisons does not depend on establishing a general relationship between difficulty and optimization benefit.} Baseline performance disagreement and computational burden provide additional information about differences among the evaluated configurations and their computational requirements, respectively.
+
+Future experiments could assess whether the difficulty composition of the optimization pool influences the decision tree induction strategies obtained and their performance on held-out datasets. Relevant designs include optimization on a single stratum followed by evaluation on other strata, and optimization on mixed pools containing representatives from all three groups. In every case, optimization and evaluation should use disjoint sets of datasets. Comparisons between difficulty-aware and random dataset selection should use matched pool sizes and optimization budgets, with a common held-out evaluation pool. Such experiments would directly test whether controlling difficulty composition provides benefits beyond making benchmark selection explicit.
+
+Difficulty-aware selection should also account for dataset diversity and similarity, since datasets with similar scores may differ substantially in their feature distributions, class structures, and decision boundaries.
+
+\section{Threats to Validity}
+\label{sec:ThreatsToValidity}
+
+The proposed characterization is empirical and relative to the benchmark pool, target definitions, preprocessing protocol, performance metric, and baseline configurations evaluated. The \textit{Easy}, \textit{Intermediate}, and \textit{Hard} labels depend both on the pool-specific min--max normalization of the score components and on the partition of the resulting ranking by position. Changing the pool may alter the normalization extrema, relative positions, and group boundaries. Consequently, a dataset's category may change even if its unnormalized error and variability remain unchanged. These labels should therefore not be interpreted as universal dataset properties.
+
+The choice of three approximately equal-sized groups is an experimental-design decision intended to support comparisons across lower, middle, and upper regions of the observed ranking. It balances the number of datasets across groups, but does not ensure comparable diversity, computational cost, or statistical information. The groups are not inferred natural clusters, and their boundaries are not universal difficulty thresholds. Datasets assigned to adjacent groups may have very similar scores, particularly near a boundary. The continuous score should therefore be considered alongside the categorical labels.
+
+The characterization also depends on the selected baseline families and configurations. Including LR makes the canonical ranking sensitive to limitations of a linear classifier, while the two DT baselines cover only an unpruned configuration under two class-weighting schemes. The DT-only and regularization comparisons assess sensitivity to removing LR and to selected minimum leaf sizes and cost-complexity pruning parameters. Together with depth-two MurTree and Quant-BnB (Section~\ref{sec:optimal_trees}), these analyses cover a limited set of configurations and do not establish robustness across the broader space of tree-induction strategies. The intended use in decision tree induction research therefore does not make the canonical score a measure specific to decision trees.
+
+Target definition and metric choice further condition the results. Correctly identifying the response column is necessary, but alternative formulations of the same dataset can define different prediction tasks. In particular, retaining five categories for Heart Disease and treating the six Wine Quality Red categories as nominal classes affects the interpretation of their performance under macro-F1. The latter formulation does not exploit the ordinal structure of wine quality. Because macro-F1 assigns equal weight to each class, performance on sparsely represented categories can substantially affect the aggregate score. The observed rankings should not be assumed to hold under binary, ordinal, or regression formulations. The \texttt{review\_separately} category identifies datasets requiring further inspection under the common validation requirements, but does not replace verification of dataset-specific target definitions.
+
+The empirical analysis includes only 17 relatively small datasets, partitioned into groups of six, six, and five. Although the pool includes variation in class structure, dimensionality, missingness, and attribute type, this heterogeneity does not establish representativeness of classification problems more broadly, and large-scale classification problems are not covered. With so few datasets per stratum, group summaries and comparisons may depend strongly on the particular datasets included. Further dividing a stratum into disjoint optimization and evaluation pools would leave very few tasks for either purpose. A larger and more diverse collection is therefore needed to assess the broader applicability of the characterization and its use in cross-dataset optimization.
+
+Cross-validation variability requires a similarly cautious interpretation. In the present pool, it was associated with sample size and minimum class count, and may reflect training- and validation-fold sizes and class composition as well as other characteristics of the prediction task. Moreover, repeated cross-validation scores are not independent because training sets overlap and observations are reused across repetitions. Accordingly, $V_d$ describes observed dispersion under the evaluation protocol; it is neither a standard error of mean performance nor a measure of difficulty independent of sample size and class composition. The dataset-level correlations document associations without isolating their causes. The controlled MAGIC subsampling~(Section~\ref{sec:sample_size_sensitivity}) illustrates this dependence for one task; broader learning-curve experiments would be needed to generalize it.
+
+The score weights (0.70/0.30) express a chosen emphasis on mean predictive performance and are not established as optimal. Across the mixed weightings, cross-validation seeds, five-seed aggregation, chance correction, and alternative baseline panels (Section~\ref{sec:Sensitivity}), rank agreement with the canonical characterization remained high, but subset membership changed near boundaries, particularly between Intermediate and Hard; the variability-only endpoint departed more substantially. These analyses describe sensitivity to the variations examined, not stability under all partitions or validation protocols, and do not show that the composite score improves subsequent experimental decisions. \revised{U supplies the canonical numerical characterization in Table~\ref{table:difficulty_ranking}; F remains supplementary. Historical analyses retain their H provenance, with unchanged H/U ranks and labels.}
+
+Finally, several analyses are internal rather than independent. Because DT and LR error contributes directly to the score, the decrease in mean baseline macro-F1 across strata (Section~\ref{sec:DifficultyRanking}), the DT and LR correlations and group means (Section~\ref{sec:cross_model_validation}), the default-tree profiles (Section~\ref{sec:tree_profiles}), and the DT-only and regularization panels (Section~\ref{sec:baseline_sensitivity}) are partly expected by construction and serve as consistency checks. SVM-RBF, RIPPER, MurTree, and Quant-BnB lie outside the score, but they share the same pool, targets, and partitions. Accordingly, all results in Sections~\ref{sec:ResultsAndDiscussion} and~\ref{sec:cross_model_validation} are conditional on the evaluated pool and protocol; they do not establish superiority over other characterization methods or that stratum-based dataset selection improves the performance or generalization of induced trees, which requires the held-out designs outlined in Section~\ref{sec:CrossDatasetImplications}.
+
+\section{Conclusion}
+\label{sec:Conclusion}
+
+This study presented a methodology for constructing Easy, Intermediate, and Hard dataset subsets for cross-dataset evaluation of decision tree induction strategies. We define predictive difficulty relative to a common baseline evaluation protocol using a weighted combination of normalized predictive error and cross-validation variability. 
+
+The two score components capture different aspects of baseline performance. Datasets with similar mean macro-F1 can receive different difficulty scores when their performance varies across validation partitions to different degrees. Conversely, different combinations of predictive error and variability can yield similar scores. The Easy, Intermediate, and Hard subsets therefore represent relative partitions of a continuous difficulty spectrum.
+
+The global ranking remained highly consistent across the cross-validation seeds and mixed score weights examined. Changes in subset membership were concentrated near the boundaries, where the continuous score helps interpret differences between datasets assigned to adjacent groups. Rankings based on family-specific predictive-difficulty scores for SVM-RBF and RIPPER also showed strong agreement with the proposed ranking, although individual datasets differed in their relative positions. A chance-corrected error, which rescales baseline performance relative to a stratified dummy reference, preserved four of the five Hard assignments~($\rho = 0.961$), indicating that the Hard stratum is not explained by differences in macro-F1 chance levels alone.
+
+The subsets provide a structured basis for organizing comparisons of induction strategies across heterogeneous predictive conditions. In an illustrative regularization analysis, no setting yielded a consistent gain within any stratum, and the cost of strong pruning was largest on Easy datasets, where unpruned trees already perform well.
+
+\revised{The depth-two solver comparisons illustrate the use of difficulty strata for algorithm evaluation. Gains tended to be smaller on Easy datasets, but the exploratory evidence does not establish a robust general or monotonic relationship between difficulty and optimization benefit, nor does it establish equivalence or absence of an effect.}
+
+Future work will extend the evaluation to larger, more contemporary benchmark collections, such as OpenML-CC18, including datasets with larger sample sizes and a broader range of feature and class structures. This extension will assess the procedure's applicability beyond the current pool. Further experiments will investigate whether difficulty-aware dataset selection improves the predictive performance and cross-dataset generalization of decision tree induction strategies under matched optimization budgets. Applications to AutoML and hyper-heuristic research are a natural extension. Additional directions include comparing the score directly with established data-complexity measures, using dataset meta-features to estimate predictive difficulty before baseline evaluation, and exploring multi-objective formulations that jointly address predictive performance, stability, and computational cost.
+
+\authorcontributions{Conceptualization, S.D.-R. and J.C.O.-B.; methodology, S.D.-R. and J.C.O.-B.; software, S.D.-R. and J.C.O.-B.; validation, S.D.-R. and J.C.O.-B.; formal analysis, S.D.-R. and J.C.O.-B.; investigation, S.D.-R. and J.C.O.-B.; resources, S.D.-R. and J.C.O.-B.; data curation, S.D.-R. and J.C.O.-B.; writing---original draft preparation, S.D.-R. and J.C.O.-B.; writing---review and editing, S.D.-R. and J.C.O.-B.; visualization, S.D.-R. and J.C.O.-B.; supervision, J.C.O.-B.; project administration, S.D.-R. and J.C.O.-B.; funding acquisition,  S.D.-R. and J.C.O.-B. All authors have read and agreed to the published version of the manuscript.}
+
+\funding{This research received no external funding.}
+
+\institutionalreview{Not applicable.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{The datasets analyzed in this study are publicly available from the UCI Machine Learning Repository (https://archive.ics.uci.edu/)~\cite{uci2026repository}. The code used to preprocess the datasets, run the baseline evaluations, and compute the predictive-difficulty scores is publicly available at \url{https://github.com/Sarahdrd/TreeInductorPhase1/tree/clean}. The precomputed training and validation indices for every dataset, partition seed, repetition, and fold are stored in the same repository. Additional results are available from the corresponding author upon reasonable request.} 
+
+\acknowledgments{During the preparation of this document, the authors used ChatGPT~(GPT-6, OpenAI) to edit the manuscript, improving its consistency, clarity, and linguistic structure. The authors have reviewed and edited the output and take full responsibility for the content of this publication.}
+
+\conflictsofinterest{The authors declare no conflicts of interest.} 
+
+\FloatBarrier
+\appendix
+\setcounter{table}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\section{Supplementary Chance-Level Baselines and Ranking Comparisons}
+\label{app:chance_results}
+
+\begin{table}[htbp]
+\centering
+\caption{Supplementary macro-F1 reference performance on all 17 eligible datasets. Means use 75 saved validation folds per configuration (five seeds, three repetitions, five folds). $K$ is class count and $n_{\min}$ is minimum class count. The final column averages the four non-dummy configurations on the same folds. Scores are on the $[0,1]$ scale.}
+\label{tab:dummy_baselines_supp}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset & $K$ & $n_{\min}$ & \makecell{Most-frequent\\dummy} & \makecell{Stratified\\dummy} & $\overline{F}^{(5)}_d$ \\
+\midrule
+Banknote Authentication & 2 & 610 & 0.3571 & 0.5669 & 0.9821 \\
+Tic-Tac-Toe & 2 & 332 & 0.3952 & 0.4830 & 0.9534 \\
+Breast Cancer & 2 & 212 & 0.3855 & 0.5073 & 0.9472 \\
+Iris & 3 & 50 & 0.1667 & 0.3323 & 0.9489 \\
+Semeion & 10 & 155 & 0.0183 & 0.0924 & 0.8340 \\
+Car Evaluation & 4 & 65 & 0.2059 & 0.2450 & 0.8670 \\
+Ionosphere & 2 & 126 & 0.3906 & 0.4832 & 0.8659 \\
+Credit Approval & 2 & 307 & 0.3569 & 0.5246 & 0.8324 \\
+Balance Scale & 3 & 49 & 0.2093 & 0.3326 & 0.6554 \\
+Cylinder Bands & 2 & 228 & 0.3662 & 0.4891 & 0.7512 \\
+Anneal & 5 & 8 & 0.1730 & 0.1973 & 0.7853 \\
+Parkinsons & 2 & 48 & 0.4298 & 0.5970 & 0.7869 \\
+Sonar & 2 & 97 & 0.3480 & 0.5231 & 0.7452 \\
+Haberman & 2 & 81 & 0.4237 & 0.5015 & 0.5720 \\
+Glass & 6 & 9 & 0.0873 & 0.1146 & 0.6230 \\
+Wine Quality Red & 6 & 10 & 0.0996 & 0.1613 & 0.3210 \\
+Heart Disease & 5 & 13 & 0.1405 & 0.1883 & 0.2968 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Historical manuscript ranks, uncorrected five-seed ranks, and corrected five-seed ranks (1 denotes lowest difficulty). The corrected labels are sensitivity-analysis assignments only; original manuscript labels remain unchanged. Boundaries follow ranks 6 and 12 in each ordering.}
+\label{tab:chance_rankings_supp}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrl}
+\toprule
+Dataset & \makecell{Historical\\rank} & \makecell{Five-seed\\rank} & \makecell{Corrected\\rank} & Corrected subset \\
+\midrule
+Banknote Authentication & 1 & 1 & 1 & Easy \\
+Tic-Tac-Toe & 2 & 2 & 2 & Easy \\
+Breast Cancer & 3 & 3 & 3 & Easy \\
+Iris & 4 & 4 & 5 & Easy \\
+Semeion & 5 & 5 & 4 & Easy \\
+Car Evaluation & 6 & 6 & 6 & Easy \\
+Ionosphere & 7 & 8 & 7 & Intermediate \\
+Credit Approval & 8 & 7 & 8 & Intermediate \\
+Balance Scale & 9 & 9 & 10 & Intermediate \\
+Cylinder Bands & 10 & 10 & 11 & Intermediate \\
+Anneal & 11 & 11 & 9 & Intermediate \\
+Parkinsons & 12 & 13 & 14 & Hard \\
+Sonar & 13 & 12 & 13 & Hard \\
+Haberman & 14 & 14 & 17 & Hard \\
+Glass & 15 & 15 & 12 & Intermediate \\
+Wine Quality Red & 16 & 16 & 15 & Hard \\
+Heart Disease & 17 & 17 & 16 & Hard \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset-level label agreement under separate seed and weight variations. H is the historical canonical seed-42 assignment; F is the unified five-seed aggregate assignment. Seed agreement counts unified per-seed labels matching H at $\alpha=0.70$, over seeds $\{7,21,42,84,123\}$. Weight agreement counts five-seed aggregate labels matching F over $\alpha\in\{0.51,0.60,0.70,0.80,0.90\}$. Both denominators include their respective reference setting; the columns use different references and are not a joint stability measure.}
+\label{tab:seed_weight_label_stability}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllcc}
+\toprule
+Dataset & H stratum & F stratum & \makecell{Seed agreement\\with H} & \makecell{Weight agreement\\with F} \\
+\midrule
+Banknote Authentication & Easy & Easy & 5/5 & 5/5 \\
+Tic-Tac-Toe & Easy & Easy & 5/5 & 5/5 \\
+Breast Cancer & Easy & Easy & 5/5 & 5/5 \\
+Iris & Easy & Easy & 5/5 & 5/5 \\
+Semeion & Easy & Easy & 5/5 & 4/5 \\
+Car Evaluation & Easy & Easy & 5/5 & 5/5 \\
+Ionosphere & Intermediate & Intermediate & 5/5 & 4/5 \\
+Credit Approval & Intermediate & Intermediate & 5/5 & 5/5 \\
+Balance Scale & Intermediate & Intermediate & 5/5 & 4/5 \\
+Cylinder Bands & Intermediate & Intermediate & 5/5 & 5/5 \\
+Anneal & Intermediate & Intermediate & 4/5 & 5/5 \\
+Parkinsons & Intermediate & Hard & 2/5 & 3/5 \\
+Sonar & Hard & Intermediate & 1/5 & 4/5 \\
+Haberman & Hard & Hard & 5/5 & 5/5 \\
+Glass & Hard & Hard & 5/5 & 5/5 \\
+Wine Quality Red & Hard & Hard & 5/5 & 5/5 \\
+Heart Disease & Hard & Hard & 5/5 & 5/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Supplementary Tree-Regularization Effects}
+\label{app:tree_regularization_effects}
+
+\begin{table}[htbp]
+\centering
+\caption{Unified five-seed mean paired macro-F1 changes by dataset, ordered and grouped using historical H. Leaf 2/5 denotes minimum leaf size; CCP denotes the pruning parameter. Each entry averages 150 same-fold, same-class-weight comparisons against unpruned trees. Positive values indicate improvement; displayed zeros are rounded. These are performance differences, not alternative difficulty scores.}
+\label{tab:regularization_dataset_deltas}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\toprule
+Dataset & Fixed H stratum & Leaf 2 & Leaf 5 & CCP 0.001 & CCP 0.01 \\
+\midrule
+Banknote Authentication & Easy & -0.0026 & -0.0057 & +0.0003 & -0.0294 \\
+Tic-Tac-Toe & Easy & -0.0048 & -0.0309 & -0.0008 & -0.0459 \\
+Breast Cancer & Easy & -0.0019 & +0.0045 & +0.0000 & +0.0026 \\
+Iris & Easy & -0.0056 & -0.0015 & +0.0000 & +0.0026 \\
+Semeion & Easy & -0.0072 & -0.0107 & -0.0014 & -0.1103 \\
+Car Evaluation & Easy & -0.0149 & -0.0470 & -0.0126 & -0.2470 \\
+Ionosphere & Intermediate & -0.0044 & -0.0026 & +0.0000 & +0.0014 \\
+Credit Approval & Intermediate & +0.0044 & +0.0302 & +0.0003 & +0.0382 \\
+Balance Scale & Intermediate & +0.0277 & +0.0248 & +0.0051 & -0.0387 \\
+Cylinder Bands & Intermediate & -0.0166 & -0.0195 & +0.0000 & -0.0339 \\
+Anneal & Intermediate & -0.0322 & -0.1051 & -0.0046 & -0.1699 \\
+Parkinsons & Intermediate & -0.0032 & -0.0010 & +0.0000 & -0.0026 \\
+Sonar & Hard & +0.0012 & -0.0076 & +0.0000 & -0.0026 \\
+Haberman & Hard & -0.0044 & +0.0041 & +0.0000 & +0.0364 \\
+Glass & Hard & -0.0171 & -0.0421 & +0.0000 & -0.0104 \\
+Wine Quality Red & Hard & -0.0227 & -0.0460 & -0.0145 & -0.1332 \\
+Heart Disease & Hard & +0.0064 & +0.0113 & +0.0000 & -0.0079 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset-level mean paired validation macro-F1 differences between each additional tree-induction method and its representation-matched depth-two CART baseline. Each value averages 75 differences computed on identical validation folds across five
+seeds, three repetitions, and five folds. Positive values favor the additional induction method. \revised{Canonical U strata equal the historical H assignments. Values are rounded to four decimals only for display; full-precision gains and statistical summaries are provided in the Block 3 analysis artifacts.}}
+\label{tab:optimal_dataset_deltas}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrr}
+\toprule
+Dataset & \revised{Canonical stratum U} & $\Delta$ MurTree & $\Delta$ Quant-BnB \\
+\midrule
+Banknote Authentication & Easy         & \revised{$+0.0307$} & \revised{$+0.0066$} \\
+Tic-Tac-Toe             & Easy         & \revised{$+0.0067$} & \revised{$+0.0067$} \\
+Breast Cancer          & Easy         & \revised{$+0.0000$} & \revised{$+0.0101$} \\
+Iris                   & Easy         & \revised{$-0.0103$} & \revised{$-0.0085$} \\
+Semeion                & Easy         & \revised{$+0.0203$} & \revised{$+0.0203$} \\
+Car Evaluation         & Easy         & \revised{$-0.0009$} & \revised{$-0.0009$} \\
+\midrule
+Ionosphere             & Intermediate & \revised{$-0.0049$} & \revised{$+0.0011$} \\
+Credit Approval        & Intermediate & \revised{$-0.0104$} & \revised{$-0.0062$} \\
+Balance Scale          & Intermediate & \revised{$+0.0036$} & \revised{$+0.0036$} \\
+Cylinder Bands         & Intermediate & \revised{$+0.0455$} & \revised{$+0.0168$} \\
+Anneal                 & Intermediate & \revised{$+0.0729$} & \revised{$+0.0555$} \\
+Parkinsons             & Intermediate & \revised{$+0.0251$} & \revised{$+0.0405$} \\
+\midrule
+Sonar                  & Hard         & \revised{$+0.0554$} & \revised{$+0.0497$} \\
+Haberman               & Hard         & \revised{$-0.0167$} & \revised{$-0.0282$} \\
+Glass                  & Hard         & \revised{$+0.0360$} & \revised{$+0.0092$} \\
+Wine Quality Red       & Hard         & \revised{$+0.0258$} & \revised{$+0.0279$} \\
+Heart Disease          & Hard         & \revised{$+0.0139$} & \revised{$+0.0263$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\reftitle{References}
+\nocite{*}
+\externalbibliography{yes}
+\bibliography{references}
+
+\PublishersNote{}
+
+\end{document}
+

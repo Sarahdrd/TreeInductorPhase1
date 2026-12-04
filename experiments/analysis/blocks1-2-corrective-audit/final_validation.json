@@ -1,0 +1,12 @@
+{
+  "records": 1530,
+  "shared_partitions": 255,
+  "independent_aggregation_matches_block2": true,
+  "historical_unified_family_ranks_identical": true,
+  "all_68_pdf_annotations_match": true,
+  "figures_regenerated": false,
+  "blocks3_4_preserved": true,
+  "compiled": false,
+  "remote_overleaf_verified": false,
+  "models_fitted": 0
+}

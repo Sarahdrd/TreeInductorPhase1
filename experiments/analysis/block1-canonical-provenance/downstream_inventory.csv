@@ -1,0 +1,60 @@
+manuscript_label,disposition
+sec:Introduction,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:related_work,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:approach_comparison,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:ProposedApproach,Unaffected methodology or label-based grouping; historical measurements retain provenance
+fig:methodology_overview,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:Eligibility,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:BaselineProtocol,Updated immediately to U; auxiliary H columns explicitly identified
+sec:DifficultyDimensions,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:PredictiveDifficulty,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:SubsetConstruction,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:ExperimentalSetup,Unaffected methodology or label-based grouping; historical measurements retain provenance
+table:Datasets,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:ValidationAnalysis,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:chance_baseline_setup,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:cv_seed_setup,H numerical inputs retained; recalculate before describing as U-derived
+sec:Associations,H numerical inputs retained; recalculate before describing as U-derived
+sec:controlled_subsampling,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:SensitivityToBaselineComposition,H numerical inputs retained; recalculate before describing as U-derived
+sec:Profiles,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:optimal_trees_setup,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+sec:ResultsAndDiscussion,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:DifficultyRanking,Updated immediately to U; auxiliary H columns explicitly identified
+table:difficulty_ranking,Updated immediately to U; auxiliary H columns explicitly identified
+sec:metadata_associations,H numerical inputs retained; recalculate before describing as U-derived
+tab:metadata_correlations,H numerical inputs retained; recalculate before describing as U-derived
+sec:Sensitivity,H numerical inputs retained; recalculate before describing as U-derived
+sec:chance_sensitivity,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:weight_sensitivity,H numerical inputs retained; recalculate before describing as U-derived
+tab:score_ablation,H numerical inputs retained; recalculate before describing as U-derived
+sec:baseline_sensitivity,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:regularization_fixed_h_strata,Unaffected methodology or label-based grouping; historical measurements retain provenance
+fig:regularization_strata_effects,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:dt_baseline_sensitivity,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:dt_regularization_effects,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:cv_seed_robustness,H numerical inputs retained; recalculate before describing as U-derived
+fig:cv_seed_rank_stability,H numerical inputs retained; recalculate before describing as U-derived
+sec:five_seed_aggregated_ranking,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:dataset_label_stability,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+sec:sample_size_sensitivity,Unaffected methodology or label-based grouping; historical measurements retain provenance
+fig:magic_sample_size_sensitivity,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:SubsetProfiles,Unaffected methodology or label-based grouping; historical measurements retain provenance
+fig:subset_profiles,H numerical inputs retained; recalculate before describing as U-derived
+table:QualitativeSubsetProfiles,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:tree_profiles,Unaffected methodology or label-based grouping; historical measurements retain provenance
+fig:tree_profiles,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:optimal_trees,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+tab:additional_tree_strata,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+sec:cross_model_validation,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+fig:cross_model_ranking,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+fig:cross_model_groups,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+fig:cross_model_heatmap,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical
+sec:CrossDatasetImplications,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:ThreatsToValidity,Unaffected methodology or label-based grouping; historical measurements retain provenance
+sec:Conclusion,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:dummy_baselines_supp,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:chance_rankings_supp,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:seed_weight_label_stability,H numerical inputs retained; recalculate before describing as U-derived
+tab:regularization_dataset_deltas,Unaffected methodology or label-based grouping; historical measurements retain provenance
+tab:optimal_dataset_deltas,Subsequent revision block; no statistical or stability redesign here; H/U grouping identical

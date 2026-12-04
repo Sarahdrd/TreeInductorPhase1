@@ -1,0 +1,4 @@
+* clean
+  main
+  remotes/origin/clean
+  remotes/origin/main

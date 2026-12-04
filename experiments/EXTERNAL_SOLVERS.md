@@ -39,3 +39,7 @@ MurTree's MIT source is obtained from its authors. No explicit license file was
 found in the pinned Quant-BnB source; it is not vendored here. Confirm the authors'
 terms before redistribution. No dependency installation or new solver execution
 was performed during final repository preparation.
+
+## Portable build-command evidence
+
+`reproduction/environments/murtree_build_command.json` contains the archived compiler argument vector with only the workspace prefix replaced by `.`. It records the exact bridge, source translation units, include directories and output arguments. Run from the repository root only after obtaining the pinned author source and portable Zig distribution at the documented locations. This is evidence of the original build invocation, not a newly tested installation. `analysis/block8-feasibility-v1/julia_Project.toml` and `julia_Manifest.toml` retain the recorded Julia dependency specification. No third-party solver source or compiler/runtime binary is included in the candidate.

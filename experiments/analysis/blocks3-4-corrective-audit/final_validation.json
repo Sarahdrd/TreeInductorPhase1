@@ -1,0 +1,28 @@
+{
+  "numerical_display_checks": 94,
+  "dataset_gains": 34,
+  "table11_cells": 36,
+  "tableA5_cells": 34,
+  "stability_table_datasets_each": 17,
+  "F_components_verified": true,
+  "U_F_stratum_changes": [
+    "parkinsons",
+    "sonar"
+  ],
+  "cross_model_section_unchanged": true,
+  "canonical_table_unchanged": true,
+  "labels_preserved": true,
+  "braces_balanced": true,
+  "environments_balanced": true,
+  "latex_compiled": false,
+  "training_runs": 0,
+  "analysis_python": "3.12.16",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "revised_marking_verified": true,
+  "cross_model_assets_match_prior_manifest": true,
+  "cross_reference_uses_preserved": true,
+  "full_permutation_distributions_match": true,
+  "mixed_weight_manuscript_table_verified": true,
+  "figure_png_visually_inspected": true
+}

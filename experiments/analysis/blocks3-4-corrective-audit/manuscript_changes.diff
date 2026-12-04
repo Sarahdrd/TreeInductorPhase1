@@ -1,0 +1,82 @@
+--- before
++++ after
+@@ -635,7 +635,7 @@
+ \section{Results and Discussion}
+ \label{sec:ResultsAndDiscussion}
+ 
+-\revised{Table~\ref{table:difficulty_ranking} and its numerical discussion use U. \revised{Metadata associations, endpoint ablation, baseline sensitivity and default-tree measurements retain their H inputs. Mixed-weight sensitivity now uses U; seed agreement uses saved unified per-seed assignments referenced to U.} Their numerical values are not asserted to be recalculated from U. Analyses grouped solely by H labels also use the U partition because these labels are identical. Recomputing score-dependent historical analyses is a separate dependency; the cross-model and optimal-tree revisions are outside this block.}
++\revised{Table~\ref{table:difficulty_ranking} and its numerical discussion use U. \revised{Metadata associations, baseline sensitivity and default-tree measurements retain their H inputs. Mixed-weight sensitivity and single-component endpoint ablation use U; seed agreement uses saved unified per-seed assignments referenced to U.} The retained historical analyses are not asserted to be recalculated from U. Analyses grouped solely by H labels also use the U partition because these labels are identical. Other score-dependent historical analyses retain their stated provenance.}
+ 
+ This section presents the difficulty ranking, sensitivity analyses, and subset profiles. All results are conditional on the evaluated pool, targets, and baseline protocol; Section~\ref{sec:ThreatsToValidity} discusses the resulting limitations.
+ 
+@@ -742,7 +742,7 @@
+ 
+ \subsubsection{Weight Sensitivity and Score Component Ablation}
+ 
+-\revised{The mixed-weight analysis reweights fixed U normalized components and compares each resulting ranking and 6/6/5 partition with U at $\alpha=0.70$. The single-component endpoints remain an explicitly historical H analysis, separate from the five-weight grid.}
++\revised{The mixed-weight analysis reweights fixed U normalized components and compares each resulting ranking and 6/6/5 partition with U at $\alpha=0.70$. The single-component endpoints use the same U components and reference, but remain separate from the five-weight grid.}
+ 
+ \revised{Table~\ref{tab:weight_sensitivity} reports U-based mixed-weight sensitivity. Across the four non-reference weights, Spearman correlations range from 0.9583 to 0.9951. At $\alpha=0.51$, Parkinsons enters Hard and Sonar enters Intermediate; at $\alpha=0.60$, all U labels are retained despite local rank changes. This differs from the historical H calculation, in which both datasets crossed the boundary at 0.60. Agreement at the nominal weight therefore did not justify relabeling H sensitivity results as U.}
+ 
+@@ -773,11 +773,11 @@
+ 
+ \revised{The broad U ordering remains similar across the evaluated weights, while individual boundary assignments can change. Sonar retains Hard at 0.60 and 0.70 and becomes Intermediate at 0.51, 0.80 and 0.90. Thus global rank agreement and local label agreement describe distinct aspects of sensitivity.}
+ 
+-\revised{The endpoint variants retain their historical H components and reference; they isolate each component and are excluded from both five-weight agreement counts.} Table~\ref{tab:score_ablation} reports their rank agreement, subset changes, and absolute rank displacements relative to the canonical score. The error-only ranking remained strongly associated with the canonical ranking ($\rho=0.946$), with a mean absolute displacement of 1.18 positions and a maximum displacement of four. Nevertheless, incorporating variability changed four subset assignments. Semeion moved from error-only position 7 to canonical position 5, entering \textit{Easy}, while Ionosphere moved from position 5 to position 7, entering \textit{Intermediate}. Balance Scale moved from position 13 to position 9, entering \textit{Intermediate}, whereas Sonar moved from position 12 to position 13, entering \textit{Hard}. Variability therefore affects both individual ranks and some subset assignments, despite the strong overall agreement with the error-only ordering.
++\revised{The endpoint variants use U components and are compared with U; they isolate each component and are excluded from both five-weight agreement counts.} Table~\ref{tab:score_ablation} reports their rank agreement, subset changes, and absolute rank displacements relative to the canonical score. The error-only ranking remained strongly associated with the canonical ranking ($\rho=0.946$), with a mean absolute displacement of 1.18 positions and a maximum displacement of four. Nevertheless, incorporating variability changed four subset assignments. Semeion moved from error-only position 7 to canonical position 5, entering \textit{Easy}, while Ionosphere moved from position 5 to position 7, entering \textit{Intermediate}. Balance Scale moved from position 13 to position 9, entering \textit{Intermediate}, whereas Sonar moved from position 12 to position 13, entering \textit{Hard}. Variability therefore affects both individual ranks and some subset assignments, despite the strong overall agreement with the error-only ordering.
+ 
+ \begin{table}[htbp]
+ \centering
+-\caption{\revised{Historical H single-component ablation over 17 datasets, relative to H at $\alpha=0.70$. These retained endpoint results are separate from the reconstructed U mixed-weight analysis and do not enter $A_d^U$ or $A_d^F$.}}
++\caption{\revised{Unified single-component ablation over 17 datasets, relative to U at $\alpha=0.70$. These endpoint results do not enter $A_d^U$ or $A_d^F$.}}
+ \label{tab:score_ablation}
+ \small
+ \setlength{\tabcolsep}{4pt}
+@@ -789,12 +789,12 @@
+ Error-only ($\alpha=1$)
+ & 0.946 & 4 (23.5\%) & 1.18 & 4 \\
+ Variability-only ($\alpha=0$) 
+-& 0.733 & 7 (41.2\%) & 2.47 & 10 \\
++& \revised{0.757} & \revised{6 (35.3\%)} & \revised{2.35} & \revised{9} \\
+ \bottomrule
+ \end{tabular}
+ \end{table}
+ 
+-The variability-only ranking differed more substantially ($\rho=0.733$): seven datasets changed subsets, the mean absolute rank displacement was 2.47 positions, and the maximum was ten. Wine Quality Red showed the largest displacement, moving from canonical position 16 to variability-only position 6. Iris moved from position 4 to position 9, while Heart Disease moved from position 17 to position 12. These examples illustrate that low cross-validation variability does not necessarily imply low predictive error, and that comparatively favorable mean performance can coexist with greater fold-to-fold variability.
++\revised{The variability-only ranking differed more substantially ($\rho=0.757$): six datasets changed subsets, the mean absolute rank displacement was 2.35 positions, and the maximum was nine. Wine Quality Red showed the largest displacement, moving from canonical position 16 to variability-only position 7. Iris moved from position 4 to position 9, while Heart Disease moved from position 17 to position 12. These examples illustrate that low cross-validation variability does not necessarily imply low predictive error, and that comparatively favorable mean performance can coexist with greater fold-to-fold variability.}
+ 
+ Taken together, these results indicate that the canonical characterization largely follows the error-based ordering, while the variability component introduces adjustments that can affect subset membership. The strong rank agreement across the tested mixed weightings suggests that the overall ordering is not narrowly dependent on the exact $(0.70,0.30)$ coefficients. However, changes in subset membership support interpreting the groups as partitions of a continuous spectrum. Given the associations of $V_d$ with sample size and minimum class count~(Section~\ref{sec:metadata_associations}), variability-induced adjustments partly reflect dataset composition.
+ 
+@@ -919,8 +919,8 @@
+ 
+ \begin{figure}[htb!]
+     \centering
+-    \includegraphics[width=\textwidth]{fig02.png}
+-    \caption{\revised{Historical seed-specific predictive-difficulty rank trajectories, retained as a historical illustration. Dashed lines mark the 6/6/5 boundaries. Unified per-seed rank statistics and U-referenced seed agreement are reported separately in the text and stability tables; this historical image is not relabeled as a unified result.}}
++    \revised{\includegraphics[width=\textwidth]{analysis/blocks3-4-corrective-audit/unified_seed_rank_trajectories.pdf}}
++    \caption{\revised{Unified predictive-difficulty ranks under the five partition seeds at $\alpha=0.70$. Points show the saved per-seed rankings; connecting lines guide the eye between discrete settings. Colors and labels identify canonical U strata and datasets; the dotted vertical line marks seed 42 and dashed horizontal lines mark the 6/6/5 boundaries. Alternative-seed correlation summaries exclude seed 42, whereas U-referenced seed agreement includes it.}}
+     \label{fig:cv_seed_rank_stability}
+ \end{figure}
+ 
+@@ -1061,9 +1061,9 @@
+ \end{tabular}
+ \end{table}
+ 
+-\revised{The gain from the depth-two solvers tended to be smaller on Easy datasets, although the contrast was within the dataset-level variability of this pool (Table~\ref{tab:additional_tree_strata}). MurTree has an Easy-versus-Non-Easy contrast of 0.0146 macro-F1, with exact directional $p=0.1311$ (1622/12,376 assignments) and complementary two-sided $p=0.2646$. Quant-BnB has an Easy-versus-Non-Easy contrast of 0.0121 macro-F1, with exact directional $p=0.1416$ (1753/12,376 assignments) and complementary two-sided $p=0.2826$. These results do not establish a general relationship and are not evidence of equivalence. Individual effects span -0.0283 to 0.0729; Anneal and Sonar have the largest gains for both solvers, with Cylinder Bands particularly influential for MurTree and Parkinsons for Quant-BnB. Both solvers lose to CART on Iris, Credit Approval and Haberman (Table~\ref{tab:optimal_dataset_deltas}).}
+-
+-\revised{Under F, only Parkinsons and Sonar exchange Intermediate and Hard membership. MurTree's mean gains become 0.0270 (Intermediate) and 0.0168 (Hard), reversing their U ordering. Easy membership and the pooled Non-Easy group are unchanged, so the contrast and permutation results are identical by construction, not independent robustness evidence. MurTree leave-one-dataset-out contrasts range from 0.0096 to 0.0192. Quant-BnB leave-one-dataset-out contrasts range from 0.0083 to 0.0167. A monotonic increase in optimization benefit with difficulty is therefore not established.}
++\revised{The gain from the depth-two solvers tended to be smaller on Easy datasets, although the contrast was within the dataset-level variability of this pool (Table~\ref{tab:additional_tree_strata}). MurTree has a Non-Easy-minus-Easy contrast of 0.0146 macro-F1, with exact directional $p=0.1311$ (1622/12,376 assignments) and complementary two-sided $p=0.2646$. Quant-BnB has a Non-Easy-minus-Easy contrast of 0.0121 macro-F1, with exact directional $p=0.1416$ (1753/12,376 assignments) and complementary two-sided $p=0.2826$. These results do not establish a general relationship and are not evidence of equivalence. Individual effects span -0.0282 to 0.0729; Anneal and Sonar have the largest gains for both solvers, with Cylinder Bands particularly influential for MurTree and Parkinsons for Quant-BnB. Both solvers lose to CART on Iris, Credit Approval and Haberman (Table~\ref{tab:optimal_dataset_deltas}).}
++
++\revised{Under F, only Parkinsons and Sonar exchange Intermediate and Hard membership. MurTree's mean gains become 0.0270 (Intermediate) and 0.0168 (Hard), reversing their U ordering. Quant-BnB retains Intermediate above Hard, with F mean gains of 0.0201 and 0.0151, respectively. Easy membership and the pooled Non-Easy group are unchanged, so the contrast and permutation results are identical by construction, not independent robustness evidence. MurTree leave-one-dataset-out contrasts range from 0.0096 to 0.0192. Quant-BnB leave-one-dataset-out contrasts range from 0.0083 to 0.0167. A monotonic increase in optimization benefit with difficulty is therefore not established.}
+ 
+ \revised{This post hoc analysis is exploratory: strata contain only six, six and five datasets, and the pool was not randomly sampled from all classification problems. Difficulty labels and matched CART gains share related predictive-performance information. Exchangeability under arbitrary label assignments may not hold strictly; permutation p-values describe the evaluated pool under that reference assumption, not a causal or universal relationship.}
+ 
+@@ -1342,7 +1342,7 @@
+ \begin{table}[htbp]
+ \centering
+ \caption{Dataset-level mean paired validation macro-F1 differences between each additional tree-induction method and its representation-matched depth-two CART baseline. Each value averages 75 differences computed on identical validation folds across five
+-seeds, three repetitions, and five folds. Positive values favor the additional induction method. \revised{Canonical U strata equal the historical H assignments. Values are rounded to four decimals only for display; full-precision gains and statistical summaries are provided in the Block 3 analysis artifacts.}}
++seeds, three repetitions, and five folds. Positive values favor the additional induction method. \revised{Canonical U strata equal the historical H assignments. Values are rounded to four decimals only for display; statistical summaries are calculated from the supporting full-precision dataset-level results.}}
+ \label{tab:optimal_dataset_deltas}
+ \small
+ \setlength{\tabcolsep}{5pt}

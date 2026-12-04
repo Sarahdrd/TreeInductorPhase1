@@ -24,3 +24,9 @@ archive, all official record stores, prepared MAGIC subsample/CV manifests and
 indices, and the recorded external-solver sources/runtimes. These remain local;
 no public archive accession has yet been verified. The distributed final tables
 and figures can be inspected without these private archive dependencies.
+
+## Verified preparation and read-only identity checks
+
+The loader in `experiments/protocol/datasets.py` uses the explicit target and ID configuration; it removes missing targets, keeps remaining row order, and encodes original target values as strings. Missing features are imputed only in training folds. The dataset manifest provides per-dataset dimensions, class counts, exact filenames and fingerprints. Run `python experiments/reproduction/verify_splits.py --with-data` after obtaining the exact inputs; this checks identity before using saved indices and never regenerates them.
+
+No raw benchmark data are included in the publication candidate. Upstream identity and redistribution permission for the exact curated versions remain author-review prerequisites; generic datasets with similar names are not validated replacements. Source URLs and permission status are recorded per dataset in `experiments/reproduction/dataset_acquisition.csv`. Numerical reconstruction does not require these raw data or external solvers.

@@ -1,0 +1,58 @@
+def build_cross_comparison():
+    rows = []
+    for _, profile in cross_profile.iterrows():
+        for family, models in CROSS_FAMILIES.items():
+            original = family in ["Decision Tree", "Logistic Regression"]
+            source = baseline_df if original else cross_model_summary_df
+            subset = source.loc[source.dataset.eq(profile.dataset) & source.model.isin(models)]
+            valid = (successful_rows(subset).all() if original and len(subset)
+                     else subset.evaluation_status.eq("complete").all() if len(subset) else False)
+            complete = profile.ranking_eligible and len(subset)==len(models) and set(subset.model)==set(models) and valid
+            status = ("ineligible" if not profile.ranking_eligible else "complete" if complete
+                      else ";".join(sorted(set(subset.evaluation_status))) if not original and len(subset)
+                      else "incomplete_baselines")
+            rows.append(dict(dataset=profile.dataset, model_family=family,
+                f1_macro_mean=subset.f1_macro_mean.mean() if complete else np.nan,
+                f1_macro_std=subset.f1_macro_std.mean() if complete else np.nan,
+                runtime_seconds=subset.runtime_seconds.mean() if complete else np.nan,
+                original_difficulty_score=profile.predictive_difficulty_score,
+                original_difficulty_rank=profile.predictive_difficulty_rank,
+                original_difficulty_label=profile.predictive_difficulty_label,
+                ranking_eligible=bool(profile.ranking_eligible), evaluation_status=status, n_configurations=len(models)))
+    result = pd.DataFrame(rows)
+    result["predictive_error"] = 1-result.f1_macro_mean
+    result["family_difficulty_score"] = np.nan
+    result["family_difficulty_rank"] = np.nan
+    result["family_pool_n"] = 0
+    for family in CROSS_FAMILIES:
+        mask = result.model_family.eq(family) & result.evaluation_status.eq("complete") & result.ranking_eligible
+        result.loc[result.model_family.eq(family), "family_pool_n"] = int(mask.sum())
+        result.loc[mask, "family_difficulty_score"] = (.70*minmax_normalize_on_pool(result.predictive_error, mask)
+            + .30*minmax_normalize_on_pool(result.f1_macro_std, mask))
+        ranked = result.loc[mask].sort_values(["family_difficulty_score", "f1_macro_mean", "f1_macro_std", "dataset"],
+                                            ascending=[True, False, True, True], kind="mergesort")
+        result.loc[ranked.index, "family_difficulty_rank"] = np.arange(1, len(ranked)+1)
+    return result
+
+cross_family_df = build_cross_comparison()
+complete_cross = cross_family_df.loc[cross_family_df.evaluation_status.eq("complete")]
+correlations = []
+for family in CROSS_FAMILIES:
+    part = complete_cross.loc[complete_cross.model_family.eq(family)]
+    rho, p = spearmanr(part.original_difficulty_rank, part.family_difficulty_rank) if len(part)>=3 else (np.nan, np.nan)
+    correlations.append(dict(model_family=family, spearman_rho=rho, p_value=p, n_datasets=len(part),
+        eligible_pool_n=len(cross_eligible), full_coverage=len(part)==len(cross_eligible),
+        independent_of_original_score=family in ["SVM-RBF", "RIPPER"]))
+cross_rank_correlations_df = pd.DataFrame(correlations)
+CROSS_LABELS = ["easy", "intermediate", "hard"]
+group_index = pd.MultiIndex.from_product([list(CROSS_FAMILIES), CROSS_LABELS],
+    names=["model_family", "original_difficulty_label"])
+cross_group_summary_df = complete_cross.groupby(["model_family", "original_difficulty_label"]).agg(
+    mean_macro_f1=("f1_macro_mean", "mean"), n_datasets=("dataset", "nunique")).reindex(group_index).reset_index()
+# Zero counts indicate no observations; predictive metrics remain missing.
+cross_group_summary_df["n_datasets"] = cross_group_summary_df.n_datasets.fillna(0).astype(int)
+for frame, filename in [(cross_family_df, "family_comparison.csv"),
+    (cross_rank_correlations_df, "rank_correlations.csv"), (cross_group_summary_df, "difficulty_group_summary.csv")]:
+    cross_csv(frame, filename)
+display(cross_rank_correlations_df)
+display(cross_group_summary_df)

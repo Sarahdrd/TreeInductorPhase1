@@ -1,0 +1,25 @@
+reference,family,definition,ssd,rho
+A,Decision Tree,seed42 family difficulty ranks vs available reference,38.0,0.9534313725490196
+A,Logistic Regression,seed42 family difficulty ranks vs available reference,24.0,0.9705882352941176
+A,RIPPER,seed42 family difficulty ranks vs available reference,36.0,0.9558823529411765
+A,SVM-RBF,seed42 family difficulty ranks vs available reference,40.0,0.9509803921568627
+H,Decision Tree,seed42 family difficulty ranks vs available reference,38.0,0.9534313725490196
+H,Logistic Regression,seed42 family difficulty ranks vs available reference,24.0,0.9705882352941176
+H,RIPPER,seed42 family difficulty ranks vs available reference,36.0,0.9558823529411765
+H,SVM-RBF,seed42 family difficulty ranks vs available reference,40.0,0.9509803921568627
+U,Decision Tree,seed42 family difficulty ranks vs available reference,38.0,0.9534313725490196
+U,Logistic Regression,seed42 family difficulty ranks vs available reference,24.0,0.9705882352941176
+U,RIPPER,seed42 family difficulty ranks vs available reference,36.0,0.9558823529411765
+U,SVM-RBF,seed42 family difficulty ranks vs available reference,40.0,0.9509803921568627
+F,Decision Tree,seed42 family difficulty ranks vs available reference,46.0,0.9436274509803921
+F,Logistic Regression,seed42 family difficulty ranks vs available reference,20.0,0.9754901960784313
+F,RIPPER,seed42 family difficulty ranks vs available reference,32.0,0.9607843137254902
+F,SVM-RBF,seed42 family difficulty ranks vs available reference,36.0,0.9558823529411765
+B_alias_U,Decision Tree,seed42 family difficulty ranks vs available reference,38.0,0.9534313725490196
+B_alias_U,Logistic Regression,seed42 family difficulty ranks vs available reference,24.0,0.9705882352941176
+B_alias_U,RIPPER,seed42 family difficulty ranks vs available reference,36.0,0.9558823529411765
+B_alias_U,SVM-RBF,seed42 family difficulty ranks vs available reference,40.0,0.9509803921568627
+older_A_export,Decision Tree,seed42 family difficulty ranks vs available reference,38.0,0.9534313725490196
+older_A_export,Logistic Regression,seed42 family difficulty ranks vs available reference,24.0,0.9705882352941176
+older_A_export,RIPPER,seed42 family difficulty ranks vs available reference,36.0,0.9558823529411765
+older_A_export,SVM-RBF,seed42 family difficulty ranks vs available reference,40.0,0.9509803921568627

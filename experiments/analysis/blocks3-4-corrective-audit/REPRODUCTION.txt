@@ -1,0 +1,28 @@
+Numerical reconstruction (from repository root):
+  .venv/Scripts/python.exe experiments/analysis/blocks3-4-corrective-audit/reproduce.py --optimal-only
+Input: experiments/analysis/block3-optimal-tree-statistics/dataset_gains.csv (reused, not duplicated).
+One row per dataset/solver, 34 rows. Fields include solver_macro_f1, cart_macro_f1,
+gain, stratum_U, stratum_F, matched_cart and canonical identifiers.
+Outputs: optimal_descriptive.csv (U/F, equal-dataset means, median, sample SD, extrema),
+permutation_validation.csv (all 12376 assignments, directional and absolute tails with
+1e-12 tolerance), leave_one_out.csv (dataset removal and contrast).
+Table A5 is the input gain column rounded for display; gains can also be reconstructed
+as solver_macro_f1 minus cart_macro_f1 within floating point tolerance.
+No solver, raw prediction artifact or complete official store is needed for this mode.
+Dependencies: Python, NumPy, pandas, SciPy, Matplotlib (imported by shared script).
+
+Full saved-summary numerical reconstruction:
+  .venv/Scripts/python.exe experiments/analysis/blocks3-4-corrective-audit/reproduce.py
+Additional inputs: block3-five-seed-v1/{unified_seed42,five_seed_primary,per_seed_rankings}.csv,
+historical dataset_experimental_profile.csv, block4-stability-selection/weight_assignments.csv,
+and the previous permutation_tests.csv for validation. Outputs include endpoints, mixed-weight
+metrics/counts, seed metrics/counts and PDF/PNG figure. No training is performed.
+
+Audit validation:
+  .venv/Scripts/python.exe experiments/analysis/blocks3-4-corrective-audit/validate.py
+This additional audit requires existing source-record JSON files only for hash verification,
+plus saved original numerical exports and manuscript-before.tex. It is intentionally separate
+from compact numerical reconstruction. It does not repeat the fit/prediction integrity audit.
+Full experimental reproduction additionally requires original datasets, saved splits, exact
+configuration/source snapshots and solver/compiler/interpreter dependencies. Publication and
+repository packaging remain Block 6 work. No public availability is asserted.

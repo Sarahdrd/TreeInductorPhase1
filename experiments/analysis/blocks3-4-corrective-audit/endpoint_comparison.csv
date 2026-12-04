@@ -1,0 +1,5 @@
+reference,alpha,rho,changes,mean_displacement,max_displacement,crossers
+H,0,0.73284313725490202,7,2.4705882352941178,10,balance_scale;wine_red;car;iris;heart_disease;anneal;parkinsons
+H,1,0.94607843137254921,4,1.1764705882352942,4,ionosphere;semeion;sonar;balance_scale
+U,0,0.75735294117647067,6,2.3529411764705883,9,balance_scale;wine_red;iris;heart_disease;anneal;parkinsons
+U,1,0.94607843137254921,4,1.1764705882352942,4,ionosphere;semeion;sonar;balance_scale

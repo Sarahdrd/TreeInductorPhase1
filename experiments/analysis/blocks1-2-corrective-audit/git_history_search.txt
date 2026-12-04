@@ -1,0 +1,7 @@
+9d0e06d9c108237a202c834956c2a6f63c1c8996 2026-11-24 21:48:14 -0600 Complete experiments from second reviews and reports
+2ed23b2b286b525b9b5d91542d5cc04278b78f86 2026-11-19 13:48:30 -0600 Protocol frezeed, verified baselines, ranking with all five seeds and chance corrected difficulty :) <3 (pending more experiments)
+26cf8cfbb7b42cebbfb06f316e3885747ed331bc 2026-11-08 17:37:59 -0600 Prepare three self-contained publication supplement notebooks
+d68726843404f0c633fcb48a216a73b3ae63a1bb 2026-11-04 17:39:51 -0600 Current status
+931937c0cf8afa093ecb74190955ce54fd829d7d 2026-09-09 16:27:29 -0600 september dump ;)
+c1de442252c180aec8cf80b3d1b758fb36c19040 2026-06-23 13:15:03 -0600 Experiments 1 and 2
+924956a4d899ab2c49231bb43c35050a7bbf622a 2026-03-04 15:42:21 -0600 Minor tree construction errors resolved and evolution test on 1000+ sample datasets and cange in SDD search

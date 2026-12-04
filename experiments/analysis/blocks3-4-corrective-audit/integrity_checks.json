@@ -1,0 +1,200 @@
+{
+  "saved_export_checks": [
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\boundary_focus.csv",
+      "sha256": "b98667af52ac8c8aa6a4773d09e1bed378d304747a18ac639520c2fe9123675f",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\comparison_details.csv",
+      "sha256": "e85aca5a78fa874b37f0526e1c5c130ffcd294eef8e05ad4ea95dcb5c0186c76",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\comparison_summary.csv",
+      "sha256": "d0c0285e4d390aca1b5b219bb013a669a20267379aae0dc2fa93a0a1b34efe29",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\five_seed_model_statistics.csv",
+      "sha256": "d7e4987cf4b4633fe1fd26cc5b9a5860660cbfe14f4dc5f283732a73dbae7934",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\five_seed_pooled_sd_sensitivity.csv",
+      "sha256": "44fa8d79d202e1675a148d2cf7064c695fea8ac5b06d88eb04ac8b1e2052895f",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\five_seed_primary.csv",
+      "sha256": "d38fc24676fb265d2464d287fcd9ef01a604979dd4d4eb6a0e7231356bb54609",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\historical_seed42.csv",
+      "sha256": "6cde84fe83fbca02debf99322a317864373f33cd44b9645728da772fbaf780b9",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\intermediate_hard_boundary.pdf",
+      "sha256": "138dc6dcd56fe80875739ad091e6a78394a5a9debb7ea89a323f7e9fc1714198",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\intermediate_hard_boundary.png",
+      "sha256": "a2a8e6a4341d1d19b27cf3acb6b4c5c2f3c6d6c5d984323e04a3e46b34b5754a",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\output_checksums.json",
+      "sha256": "e0ee5dac4f8ee2eed5c07b991cb4bb4412cf144fb6d8bb2d44ae3840c516a19c",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\per_seed_rankings.csv",
+      "sha256": "28ba6ea8d1bdbdf5b6c2ab56117096daeba854d63bc4f366455511266f84d7a0",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\provenance.json",
+      "sha256": "1f04312d914c75976ed2df3b29e6844d58f8bad29bec8d281f04617b9b31c130",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\rank_comparison.pdf",
+      "sha256": "6f227bd0297d16d08296a6259996b912f236833514dbfdf874fb6af42a0e6eae",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\rank_comparison.png",
+      "sha256": "143c086a062c87192500df1dc27fd8e3fbdc525c01454fce7464b12b032364d2",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\rank_displacement.pdf",
+      "sha256": "4890166321f5e93aea1fe9034b6d902b4ef0d2af968e114ac831a6506ba02337",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\rank_displacement.png",
+      "sha256": "fd8dfafe9d8829f8440b98c31b72305b713531c99fa84d5453b9a7e015ed73e1",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\ranking_comparison.csv",
+      "sha256": "968b7c44db6dfc73ef3101d95d60cc107450d0dc2bb1120d7632734c26dc7398",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\seed_model_statistics.csv",
+      "sha256": "7db31192da3f7ec36a7c884276ce3a9e405d6a5613e3e31b360c5f7b54b9c5fe",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\unified_seed42.csv",
+      "sha256": "4a327f5f803c4699127d83af3cc33476cbff80e1fb586b6c3b39e7c4d0b7880a",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\variability_sensitivity.pdf",
+      "sha256": "d0d22899b2ae9cdfd591777b4e02dcaa56f369905e43e9699c69986a1d581964",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block3-five-seed-v1\\variability_sensitivity.png",
+      "sha256": "c01ecd849033a5da016aa7e2b91622afc9a4d03b6fdcc8d45ccc51cd50b75f2e",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\configuration_summary.json",
+      "sha256": "b166bf843061a8b1ccb51ef9631b9ffa5081e9f4661112a4119f7d9206b46b51",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\dataset_matched_differences.pdf",
+      "sha256": "022144af9d6b0f944917e1cb41aeb6079ec41450637be6b861a29bf4025222e1",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\dataset_matched_differences.png",
+      "sha256": "6da6a55fee6f003d6832aac280231101bdf9317ccac49447f72fe7e88f64a82e",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\dataset_paired_deltas.csv",
+      "sha256": "a35dbaf4c6786cd538c2d6780ec20180017b2ec407a382f41cdfefaf0dac8830",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\dataset_performance.csv",
+      "sha256": "ee280f8f3daaf96a91297438a9b4175ccb1f7e8d12ab61e227f71de0fa9d1db4",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\output_checksums.json",
+      "sha256": "1b41a38e28f63c4d4c2a4fc7670324a35cdb59f429b4ccbe25c88460017906a0",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\performance_by_stratum.pdf",
+      "sha256": "03efeba5f3ad3d685f4c1222aaed677a767894af220b5e54fd3d71bf2a9681c6",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\performance_by_stratum.png",
+      "sha256": "42bdfb60d6588632e35991a4a2a6946a907b3d005a08fa143359c9ba36caaf24",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\provenance.json",
+      "sha256": "f7fae3bcc76f3d2447a6ce403c9d9544e4a4754518056a52cc452cf1bf5eb8e9",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\runtime_by_method.pdf",
+      "sha256": "bc62ddf1ec761c875a364e33cb27d2d11bdd54587624f4cbb2c92b9ba37a4e8b",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\runtime_by_method.png",
+      "sha256": "4d50b5cf6c08d4d20eb23abcc066f9b57ab2bde782933a4548981745b21006ea",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\runtime_summary.csv",
+      "sha256": "1f4aed343cca9e4955945d0d046a7730eb10605eb2f2b6c3221739c31d0246fa",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\solver_status.csv",
+      "sha256": "5416893ee46db585fb0aa1958673fb332998b2f8f07d445811663c0f933b8db4",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\solver_status.pdf",
+      "sha256": "619eae5a15ee58f885ba23902ea0d03602736ca7b7e2e1392e11fc7d783d1702",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\solver_status.png",
+      "sha256": "f338c45dc25a7577fdfc0d58392c1d146d83ca5b02f0728955ffe9f62b193908",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\stratum_labels.csv",
+      "sha256": "eef4e9ef03d2e8b1214361c44729e7a3f1a3fd4363c4b853164c95f8f2ea5e88",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\stratum_paired_deltas.csv",
+      "sha256": "6fc95033791199664118789eea84a070ac08ca70a3ac3518142cc521cf4d405f",
+      "verified": true
+    },
+    {
+      "path": "experiments\\analysis\\block8-scientific-v1\\stratum_performance.csv",
+      "sha256": "a32b02d34d636ebe961765c6f551dc4935a156d3dc07d55ffbe408867332d5a3",
+      "verified": true
+    }
+  ],
+  "unchanged_source_records": 6375
+}

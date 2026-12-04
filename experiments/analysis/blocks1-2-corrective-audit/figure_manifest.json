@@ -1,0 +1,23 @@
+[
+  {
+    "filename": "experiments\\analysis\\block2-cross-model-consistency\\cross_model_difficulty_ranking_consistency.pdf",
+    "sha256": "177b2da263d336126658374cb7c38adae65891de88661e06202b30300cf56a98",
+    "action": "preserved",
+    "source": "Block 2 dataset_results.csv independently verified",
+    "pages": 1
+  },
+  {
+    "filename": "experiments\\analysis\\block2-cross-model-consistency\\predictive_performance_difficulty_groups.pdf",
+    "sha256": "43e66f428b431e386bd5c43fabf9e2c3ee4be6972189334aa6d06c3050edae87",
+    "action": "preserved",
+    "source": "Block 2 dataset_results.csv independently verified",
+    "pages": 1
+  },
+  {
+    "filename": "experiments\\analysis\\block2-cross-model-consistency\\cross_model_macro_f1_heatmap.pdf",
+    "sha256": "9a56b1ebc2d48d9ddedc9324fd9189103863878f048f98240f70114098e82f37",
+    "action": "preserved",
+    "source": "Block 2 dataset_results.csv independently verified",
+    "pages": 1
+  }
+]

@@ -1,0 +1,4 @@
+metric,maximum_absolute_difference,mean_absolute_difference,maximum_dataset
+mean_macro_f1,0.0023821210646052249,0.00059143621650257149,haberman
+variability,0.0025276545232030961,0.00044234195592319928,heart_disease
+difficulty_score,0.009931089269044846,0.0019244849451638213,heart_disease

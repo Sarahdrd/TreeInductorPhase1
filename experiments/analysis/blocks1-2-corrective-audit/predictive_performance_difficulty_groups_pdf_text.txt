@@ -1,0 +1,21 @@
+Easy Intermediate Hard
+Canonical U difficulty group
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Mean macro-F1
+n=6
+n=6
+n=5
+n=6
+n=6
+n=5
+n=6
+n=6
+n=5
+n=6
+n=6
+n=5
+Decision Tree Logistic Regression SVM-RBF RIPPER

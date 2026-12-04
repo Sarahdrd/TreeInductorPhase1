@@ -1,0 +1,6 @@
+definition,role,source
+seed42 composite vs U,primary original cell18 method,original_cross_model_cell18.py.txt; reconstruct.py
+five-seed mean/mean-within-seed SD composite vs F,diagnostic application of documented F aggregation to external families; reproduces disputed pair,protocol/block3_analysis.py aggregate; aggregation_diagnostics.py
+five-seed pooled SD,"documented sensitivity variant, diagnostic only",protocol/block3_analysis.py aggregate variant D
+error-only rank,"diagnostic, not original cross-model comparison",Block 2 correlation_definition_diagnostic.csv
+ddof=0 instead of 1,constant sqrt(14/15) scaling across equal 15-fold groups cancels under family min-max; cannot change ranks,algebraic check

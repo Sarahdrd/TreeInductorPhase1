@@ -1,0 +1,34 @@
+[
+  {
+    "before": "whereas depth-two optimal trees (MurTree and Quant-BnB) improved on matched CART more in the Intermediate and Hard strata than in Easy",
+    "after": "while depth-two solver comparisons illustrated a tendency toward smaller gains on Easy datasets, within the dataset-level variability of this pool"
+  },
+  {
+    "before": "Third, it evaluates whether the strata distinguish the behavior of induction strategies (Sections~\\ref{sec:baseline_sensitivity} and~\\ref{sec:optimal_trees}).",
+    "after": "Third, it provides a structured basis for stratified evaluation of induction strategies, illustrated by regularization analyses and comparisons of depth-two solvers with matched CART (Sections~\\ref{sec:baseline_sensitivity} and~\\ref{sec:optimal_trees}); differences in optimization gains are empirical observations, not an established property of the characterization."
+  },
+  {
+    "before": "The evaluation of depth-two MurTree and Quant-BnB provides a second application, showing that exhaustive search improved on greedy CART less in the Easy stratum than in the Intermediate and Hard strata.",
+    "after": "The depth-two MurTree and Quant-BnB comparisons provide a second illustration of stratified evaluation. Gains tended to be smaller on Easy datasets, but the small strata, dataset-level dispersion and sensitivity of Intermediate--Hard ordering to alternative labels limit this evidence. The usefulness of organizing these comparisons does not depend on establishing a general relationship between difficulty and optimization benefit."
+  },
+  {
+    "before": "Depth-two MurTree and Quant-BnB improved on matched CART more in the Intermediate and Hard strata than in Easy, illustrating how the strata can be used to compare induction strategies, although this comparison does not establish improved algorithm selection.",
+    "after": "The depth-two solver comparisons illustrate the use of difficulty strata for algorithm evaluation. Gains tended to be smaller on Easy datasets, but the exploratory evidence does not establish a robust general or monotonic relationship between difficulty and optimization benefit, nor does it establish equivalence or absence of an effect."
+  },
+  {
+    "before": "within the fixed historical strata H (6 Easy, 6 Intermediate, 5 Hard).",
+    "after": "within canonical U strata, whose memberships equal H (6 Easy, 6 Intermediate, 5 Hard)."
+  },
+  {
+    "before": "Table~\\ref{tab:additional_tree_strata} reports validation performance and process wall time using the unchanged historical strata.",
+    "after": "Table~\\ref{tab:additional_tree_strata} reports solver and matched CART performance and dataset-level gain dispersion under canonical U."
+  },
+  {
+    "before": "Historical canonical strata H are preserved; values are rounded only for display.",
+    "after": "Canonical U strata equal the historical H assignments. Values are rounded to six decimals only for display; full-precision gains and statistical summaries are provided in the Block 3 analysis artifacts."
+  },
+  {
+    "before": "Dataset & Historical stratum H &",
+    "after": "Dataset & Canonical stratum U &"
+  }
+]

@@ -1,0 +1,5 @@
+model_family,spearman_rho_unified,p_value_unified,n_datasets,variables,test,spearman_rho_historical,p_value_historical,absolute_rho_difference
+Decision Tree,0.9534313725490198,3.2849947662852595e-09,17,U ordinal difficulty rank vs family ordinal difficulty rank,scipy.stats.spearmanr two-sided asymptotic; unadjusted,0.9534313725490198,3.284994766285262e-09,0.0
+Logistic Regression,0.9705882352941178,1.1001306700206469e-10,17,U ordinal difficulty rank vs family ordinal difficulty rank,scipy.stats.spearmanr two-sided asymptotic; unadjusted,0.9705882352941178,1.1001306700206473e-10,0.0
+SVM-RBF,0.9509803921568628,4.791756848318356e-09,17,U ordinal difficulty rank vs family ordinal difficulty rank,scipy.stats.spearmanr two-sided asymptotic; unadjusted,0.9509803921568628,4.79175684831835e-09,0.0
+RIPPER,0.9558823529411765,2.2056479022281606e-09,17,U ordinal difficulty rank vs family ordinal difficulty rank,scipy.stats.spearmanr two-sided asymptotic; unadjusted,0.9558823529411764,2.205647902228159e-09,1.1102230246251565e-16

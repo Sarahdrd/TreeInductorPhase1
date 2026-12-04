@@ -1,0 +1,17 @@
+{
+  "assignments_per_solver": 12376,
+  "observed_assignment_verified": true,
+  "tail_counts_verified": true,
+  "zero_centered": true,
+  "A5_values_unchanged": true,
+  "prior_means_match": true,
+  "only_F_changes": [
+    "parkinsons",
+    "sonar"
+  ],
+  "cross_model_section_preserved": true,
+  "canonical_table_preserved": true,
+  "latex_structure_checked": true,
+  "latex_compiled": false,
+  "training_runs": 0
+}

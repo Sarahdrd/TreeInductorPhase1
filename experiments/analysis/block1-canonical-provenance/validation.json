@@ -1,0 +1,13 @@
+{
+  "datasets": 17,
+  "folds_compared": 255,
+  "ranks_equal": true,
+  "strata_equal": true,
+  "normalization_verified": true,
+  "unified_summary_verified": true,
+  "models_fitted": 0,
+  "input_sha256": {
+    "results\\new_characterization_experiments\\tables\\dataset_experimental_profile.csv": "e56c1949842d00375710775bdb4e5255c5f2a175b371c313ba7e63da882d453b",
+    "experiments\\analysis\\block3-five-seed-v1\\unified_seed42.csv": "4a327f5f803c4699127d83af3cc33476cbff80e1fb586b6c3b39e7c4d0b7880a"
+  }
+}

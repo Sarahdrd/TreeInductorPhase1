@@ -1,0 +1,7 @@
+name,path,sha256,datasets,seeds,version
+A,results/dataset_statistics/dataset_experimental_profile.csv,679af07efa5d39076e4925e7b8a5063056a68d3437f37d3a56ab79284737a211,17,42,date not independently recoverable; see git log
+H,results/new_characterization_experiments/tables/dataset_experimental_profile.csv,e56c1949842d00375710775bdb4e5255c5f2a175b371c313ba7e63da882d453b,17,42,date not independently recoverable; see git log
+U,experiments/analysis/block3-five-seed-v1/unified_seed42.csv,4a327f5f803c4699127d83af3cc33476cbff80e1fb586b6c3b39e7c4d0b7880a,17,42,date not independently recoverable; see git log
+F,experiments/analysis/block3-five-seed-v1/five_seed_primary.csv,d38fc24676fb265d2464d287fcd9ef01a604979dd4d4eb6a0e7231356bb54609,17,"7,21,42,84,123",date not independently recoverable; see git log
+B_alias_U,experiments/analysis/block3-five-seed-v1/unified_seed42.csv,4a327f5f803c4699127d83af3cc33476cbff80e1fb586b6c3b39e7c4d0b7880a,17,42,B in earlier Block 3 means U; not a distinct profile
+older_A_export,experiments/analysis/block3-five-seed-v1/historical_seed42.csv,6cde84fe83fbca02debf99322a317864373f33cd44b9645728da772fbaf780b9,17,42,date not independently recoverable; see git log

@@ -1,0 +1,38 @@
+{
+  "F_components_verified": true,
+  "F_counts_match_archive": true,
+  "datasets": 17,
+  "weight_grid": [
+    0.51,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "seeds": [
+    7,
+    21,
+    42,
+    84,
+    123
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.0",
+      "matplotlib": "3.11.1",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.6.0",
+      "wittgenstein": "0.3.5",
+      "nbformat": "5.11.1",
+      "ipython": "9.17.1"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "executable": "C:\\Users\\sarah\\OneDrive\\Documentos\\DCC_Thesis_codes\\AutoML_DecisionTrees\\.venv\\Scripts\\python.exe",
+    "environment_id": "429631e3d62221a5b1171bceecd55a9f8b06259c7978f7c2404091df618ebea5"
+  },
+  "models_fitted": 0
+}

@@ -1,0 +1,95 @@
+location,previous_display,full_precision,expected_display,current_display,status,correction
+Table 11 murtree Easy n,6,6,6,6,verified,none
+Table 11 murtree Easy solver_mean,0.6613,0.66131607022814831,0.6613,0.6613,verified,none
+Table 11 murtree Easy cart_mean,0.6536,0.65357451709353676,0.6536,0.6536,verified,none
+Table 11 murtree Easy mean,0.0077,0.0077415531346115172,0.0077,0.0077,verified,none
+Table 11 murtree Easy median,0.0034,0.0033754145043486082,0.0034,0.0034,verified,none
+Table 11 murtree Easy sd,0.0151,0.015130872286498617,0.0151,0.0151,verified,none
+Table 11 murtree Intermediate n,6,6,6,6,verified,none
+Table 11 murtree Intermediate solver_mean,0.6776,0.67756601877587108,0.6776,0.6776,verified,none
+Table 11 murtree Intermediate cart_mean,0.6556,0.65558913108404859,0.6556,0.6556,verified,none
+Table 11 murtree Intermediate mean,0.0220,0.021976887691822326,0.0220,0.0220,verified,none
+Table 11 murtree Intermediate median,0.0144,0.014370543223161737,0.0144,0.0144,verified,none
+Table 11 murtree Intermediate sd,0.0325,0.032470733356376909,0.0325,0.0325,verified,none
+Table 11 murtree Hard n,5,5,5,5,verified,none
+Table 11 murtree Hard solver_mean,0.4346,0.4345851557374677,0.4346,0.4346,verified,none
+Table 11 murtree Hard cart_mean,0.4117,0.41171561615934094,0.4117,0.4117,verified,none
+Table 11 murtree Hard mean,0.0229,0.022869539578126714,0.0229,0.0229,verified,none
+Table 11 murtree Hard median,0.0258,0.025796747850052017,0.0258,0.0258,verified,none
+Table 11 murtree Hard sd,0.0269,0.02687402586591859,0.0269,0.0269,verified,none
+Table 11 quant_bnb Easy n,6,6,6,6,verified,none
+Table 11 quant_bnb Easy solver_mean,0.6603,0.66034539893923361,0.6603,0.6603,verified,none
+Table 11 quant_bnb Easy cart_mean,0.6546,0.65461594135788881,0.6546,0.6546,verified,none
+Table 11 quant_bnb Easy mean,0.0057,0.0057294575813448519,0.0057,0.0057,verified,none
+Table 11 quant_bnb Easy median,0.0067,0.0066742973208535504,0.0067,0.0067,verified,none
+Table 11 quant_bnb Easy sd,0.0098,0.0097956345232618411,0.0098,0.0098,verified,none
+Table 11 quant_bnb Intermediate n,6,6,6,6,verified,none
+Table 11 quant_bnb Intermediate solver_mean,0.6700,0.66996114190099532,0.6700,0.6700,verified,none
+Table 11 quant_bnb Intermediate cart_mean,0.6514,0.65142405793739966,0.6514,0.6514,verified,none
+Table 11 quant_bnb Intermediate mean,0.0185,0.018537083963595685,0.0185,0.0185,verified,none
+Table 11 quant_bnb Intermediate median,0.0102,0.01019842146228573,0.0102,0.0102,verified,none
+Table 11 quant_bnb Intermediate sd,0.0245,0.02445869284118796,0.0245,0.0245,verified,none
+Table 11 quant_bnb Hard n,5,5,5,5,verified,none
+Table 11 quant_bnb Hard solver_mean,0.4357,0.43574819029341255,0.4357,0.4357,verified,none
+Table 11 quant_bnb Hard cart_mean,0.4188,0.41878002217183019,0.4188,0.4188,verified,none
+Table 11 quant_bnb Hard mean,0.0170,0.016968168121582354,0.0170,0.0170,verified,none
+Table 11 quant_bnb Hard median,0.0263,0.026309155370326073,0.0263,0.0263,verified,none
+Table 11 quant_bnb Hard sd,0.0291,0.029080578671891857,0.0291,0.0291,verified,none
+Table A5 banknote murtree,+0.0307,0.030651475257392646,0.0307,+0.0307,verified,none
+Table A5 banknote quant_bnb,+0.0066,0.0066256574800901084,0.0066,+0.0066,verified,none
+Table A5 tic_tac_toe murtree,+0.0067,0.0067229371616169924,0.0067,+0.0067,verified,none
+Table A5 tic_tac_toe quant_bnb,+0.0067,0.0067229371616169924,0.0067,+0.0067,verified,none
+Table A5 breast_cancer murtree,+0.0000,2.7891847080224372e-05,0.0000,+0.0000,verified,none
+Table A5 breast_cancer quant_bnb,+0.0101,0.0101372443666655,0.0101,+0.0101,verified,none
+Table A5 iris murtree,-0.0103,-0.010337712969291913,-0.0103,-0.0103,verified,none
+Table A5 iris quant_bnb,-0.0085,-0.0084938210311746379,-0.0085,-0.0085,verified,none
+Table A5 semeion murtree,+0.0203,0.02029525517966918,0.0203,+0.0203,verified,none
+Table A5 semeion quant_bnb,+0.0203,0.02029525517966918,0.0203,+0.0203,verified,none
+Table A5 car murtree,-0.0009,-0.00091052766879802982,-0.0009,-0.0009,verified,none
+Table A5 car quant_bnb,-0.0009,-0.00091052766879802982,-0.0009,-0.0009,verified,none
+Table A5 ionosphere murtree,-0.0049,-0.0049008229241526069,-0.0049,-0.0049,verified,none
+Table A5 ionosphere quant_bnb,+0.0011,0.0010711884007062089,0.0011,+0.0011,verified,none
+Table A5 credit_approval murtree,-0.0104,-0.010441931849610736,-0.0104,-0.0104,verified,none
+Table A5 credit_approval quant_bnb,-0.0062,-0.0062257636747731883,-0.0062,-0.0062,verified,none
+Table A5 balance_scale murtree,+0.0036,0.003615196644240887,0.0036,+0.0036,verified,none
+Table A5 balance_scale quant_bnb,+0.0036,0.003615196644240887,0.0036,+0.0036,verified,none
+Table A5 cylinder_bands murtree,+0.0455,0.045529824757002235,0.0455,+0.0455,verified,none
+Table A5 cylinder_bands quant_bnb,+0.0168,0.016781646280330572,0.0168,+0.0168,verified,none
+Table A5 anneal murtree,+0.0729,0.07293316972137158,0.0729,+0.0729,verified,none
+Table A5 anneal quant_bnb,+0.0555,0.055479291193181623,0.0555,+0.0555,verified,none
+Table A5 parkinsons murtree,+0.0251,0.025125889802082586,0.0251,+0.0251,verified,none
+Table A5 parkinsons quant_bnb,+0.0405,0.040500944937888014,0.0405,+0.0405,verified,none
+Table A5 sonar murtree,+0.0554,0.055411466727956292,0.0554,+0.0554,verified,none
+Table A5 sonar quant_bnb,+0.0497,0.049693131024649,0.0497,+0.0497,verified,none
+Table A5 haberman murtree,-0.0167,-0.016724795956254472,-0.0167,-0.0167,verified,none
+Table A5 haberman quant_bnb,-0.0282,-0.02824715066745502,-0.0282,-0.0282,verified,none
+Table A5 glass murtree,+0.0360,0.036002086555776823,0.0360,+0.0360,verified,none
+Table A5 glass quant_bnb,+0.0092,0.0091844693218565907,0.0092,+0.0092,verified,none
+Table A5 wine_red murtree,+0.0258,0.025796747850052017,0.0258,+0.0258,verified,none
+Table A5 wine_red quant_bnb,+0.0279,0.027901235558535128,0.0279,+0.0279,verified,none
+Table A5 heart_disease murtree,+0.0139,0.0138621927131029,0.0139,+0.0139,verified,none
+Table A5 heart_disease quant_bnb,+0.0263,0.026309155370326073,0.0263,+0.0263,verified,none
+5.3.2 minimum gain,-0.0283,-0.02824715066745502,-0.0282,-0.0282,corrected,-0.0283 -> -0.0282
+5.3.2 maximum gain,0.0729,0.07293316972137158,0.0729,0.0729,verified,none
+5.3.2 murtree statistic,0.0146,0.014641085414621891,0.0146,0.0146,verified,none
+5.3.2 murtree p_one,0.1311,0.13106011635423401,0.1311,0.1311,verified,none
+5.3.2 murtree p_two,0.2646,0.26462508080155139,0.2646,0.2646,verified,none
+5.3.2 leave-one-out murtree minimum,0.0096,0.0095860322974080751,0.0096,0.0096,verified,none
+5.3.2 leave-one-out murtree maximum,0.0192,0.019223069839178118,0.0192,0.0192,verified,none
+5.3.2 quant_bnb statistic,0.0121,0.012094482817699322,0.0121,0.0121,verified,none
+5.3.2 quant_bnb p_one,0.1416,0.14164511958629605,0.1416,0.1416,verified,none
+5.3.2 quant_bnb p_two,0.2826,0.28264382676147382,0.2826,0.2826,verified,none
+5.3.2 leave-one-out quant_bnb minimum,0.0083,0.0083289477382855748,0.0083,0.0083,verified,none
+5.3.2 leave-one-out quant_bnb maximum,0.0167,0.016701591924349241,0.0167,0.0167,verified,none
+5.3.2 F murtree intermediate,0.0270,0.027024483846134609,0.0270,0.0270,verified,none
+5.3.2 F murtree hard,0.0168,0.01681242419295197,0.0168,0.0168,verified,none
+5.3.2 F quant_bnb intermediate,0.0201,0.020069114978055847,0.0201,0.0201,verified,none
+5.3.2 F quant_bnb hard,0.0151,0.015129730904230157,0.0151,0.0151,verified,none
+5.3.2 Quant-BnB wall easy,13.865,13.864828081110801,13.865,13.865,verified,none
+5.3.2 Quant-BnB wall intermediate,13.521,13.521136007333277,13.521,13.521,verified,none
+5.3.2 Quant-BnB wall hard,9.364,9.3639733010657764,9.364,9.364,verified,none
+5.3.2 Semeion wall,32.969,32.968896926660861,32.969,32.969,verified,none
+5.3.2 max wall murtree,0.629,0.62852209998527542,0.629,0.629,verified,none
+5.3.2 max memory murtree,9.64,9.63671875,9.64,9.64,verified,none
+5.3.2 max wall quant_bnb,43.427,43.427014400018379,43.427,43.427,verified,none
+5.3.2 max memory quant_bnb,487.16,487.15625,487.16,487.16,verified,none

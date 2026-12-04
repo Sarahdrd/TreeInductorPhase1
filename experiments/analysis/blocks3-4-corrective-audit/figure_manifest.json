@@ -1,0 +1,30 @@
+{
+  "pdf": {
+    "path": "experiments\\analysis\\blocks3-4-corrective-audit\\unified_seed_rank_trajectories.pdf",
+    "sha256": "d4ff50859176ad6376d31528e6875a709b061f2afc49c5a31b64dafd8cccf232"
+  },
+  "png": {
+    "path": "experiments\\analysis\\blocks3-4-corrective-audit\\unified_seed_rank_trajectories.png",
+    "sha256": "7a3df6f26f99fd53a4be9a166f601ca0175eaf07417d117fbc32b244f4bf0857"
+  },
+  "protected_cross_model": [
+    {
+      "path": "experiments/analysis/block2-cross-model-consistency/cross_model_difficulty_ranking_consistency.pdf",
+      "sha256": "177b2da263d336126658374cb7c38adae65891de88661e06202b30300cf56a98"
+    },
+    {
+      "path": "experiments/analysis/block2-cross-model-consistency/predictive_performance_difficulty_groups.pdf",
+      "sha256": "43e66f428b431e386bd5c43fabf9e2c3ee4be6972189334aa6d06c3050edae87"
+    },
+    {
+      "path": "experiments/analysis/block2-cross-model-consistency/cross_model_macro_f1_heatmap.pdf",
+      "sha256": "9a56b1ebc2d48d9ddedc9324fd9189103863878f048f98240f70114098e82f37"
+    }
+  ],
+  "source_rankings": {
+    "path": "experiments\\analysis\\block3-five-seed-v1\\per_seed_rankings.csv",
+    "sha256": "28ba6ea8d1bdbdf5b6c2ab56117096daeba854d63bc4f366455511266f84d7a0"
+  },
+  "plot_script": "experiments\\analysis\\blocks3-4-corrective-audit\\reproduce.py",
+  "visual_check": "PNG inspected; labels legible, discrete seeds, U color assignment, 6/6/5 boundaries; no full manuscript render."
+}

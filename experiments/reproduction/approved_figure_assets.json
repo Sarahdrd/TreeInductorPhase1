@@ -1,0 +1,44 @@
+[
+  {
+    "path": "experiments/analysis/blocks3-4-corrective-audit/unified_seed_rank_trajectories.pdf",
+    "sha256": "d4ff50859176ad6376d31528e6875a709b061f2afc49c5a31b64dafd8cccf232",
+    "role": "approved local publication asset; preserved",
+    "reproduction": "reproduce.py --figures writes separate validation images"
+  },
+  {
+    "path": "experiments/analysis/block2-cross-model-consistency/cross_model_difficulty_ranking_consistency.pdf",
+    "sha256": "177b2da263d336126658374cb7c38adae65891de88661e06202b30300cf56a98",
+    "role": "approved local publication asset; preserved",
+    "reproduction": "reproduce.py --figures writes separate validation images"
+  },
+  {
+    "path": "experiments/analysis/block2-cross-model-consistency/cross_model_difficulty_ranking_consistency.png",
+    "sha256": "e87e6ad6cd7d7f0342c296a789159ce381a44fda4f74126e1926ef681afec2ed",
+    "role": "approved local publication asset; preserved",
+    "reproduction": "reproduce.py --figures writes separate validation images"
+  },
+  {
+    "path": "experiments/analysis/block2-cross-model-consistency/cross_model_macro_f1_heatmap.pdf",
+    "sha256": "9a56b1ebc2d48d9ddedc9324fd9189103863878f048f98240f70114098e82f37",
+    "role": "approved local publication asset; preserved",
+    "reproduction": "reproduce.py --figures writes separate validation images"
+  },
+  {
+    "path": "experiments/analysis/block2-cross-model-consistency/cross_model_macro_f1_heatmap.png",
+    "sha256": "6fd6c683d717d4a2ee29cf873b87f1e191e19e9eba8cf4968e7036d7c2e0267d",
+    "role": "approved local publication asset; preserved",
+    "reproduction": "reproduce.py --figures writes separate validation images"
+  },
+  {
+    "path": "experiments/analysis/block2-cross-model-consistency/predictive_performance_difficulty_groups.pdf",
+    "sha256": "43e66f428b431e386bd5c43fabf9e2c3ee4be6972189334aa6d06c3050edae87",
+    "role": "approved local publication asset; preserved",
+    "reproduction": "reproduce.py --figures writes separate validation images"
+  },
+  {
+    "path": "experiments/analysis/block2-cross-model-consistency/predictive_performance_difficulty_groups.png",
+    "sha256": "150d82d040e11b2e4d1ea3262024c5f5007e33cbd224838170281844a2be1c21",
+    "role": "approved local publication asset; preserved",
+    "reproduction": "reproduce.py --figures writes separate validation images"
+  }
+]

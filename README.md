@@ -1,126 +1,59 @@
-# Dataset difficulty characterization for decision-tree experiments
+# A Predictive-Difficulty-Based Stratification of Classification Datasets for Evaluating Decision Tree Induction Strategies
 
-This review repository contains the frozen protocol, analysis code, three main
-notebooks, and compact results from the completed experimental revision. The
-score combines normalized predictive error (0.70) and within-CV variability
-(0.30). It is relative to the evaluated models and dataset pool, not an intrinsic
-or universal dataset property.
+This repository accompanies a study of relative predictive difficulty in a fixed classification benchmark pool. A score combines min–max-normalized predictive error (weight 0.70) and within-cross-validation variability (0.30). Seventeen eligible datasets are ranked and divided into six Easy, six Intermediate and five Hard datasets. These are protocol-dependent strata, not intrinsic dataset properties.
 
-## Start with the results
+## Quick start: numerical reconstruction without training
 
-- [Experiment index](experiments/EXPERIMENT_INDEX.md): Blocks 1–8, code, reports and outputs.
-- [New characterization experiments](experiments/New_Characterization_Experiments.ipynb):
-  historical methodology plus analysis-only sections for completed Blocks 3–8.
-- [Dataset characterization](experiments/Dataset_Characterization.ipynb): descriptive analyses.
-- [Default-tree canonical strata](experiments/Default_Tree_Canonical_Strata.ipynb): historical tree profiles.
-- [Final additional-inductor results](experiments/BLOCK8_OPTIMAL_TREES.md).
-- [Validation and handoff](experiments/repository_review/VALIDATION.md).
+Use a separate Python environment. The recorded analysis runtime is Python 3.12.16; the original unified evaluations used Python 3.12.14. The package pins below were verified against the available runtime, but a fresh package installation has not been tested.
 
-**Do not use Run All to inspect results:** early notebook cells fit models.
-Execute the appended analysis-only sections independently. They read curated,
-checksummed CSV tables and figures; they do not invoke training or solvers.
-Large cached notebook image outputs were cleared, while useful small tables
-were retained. Figures are loaded from `experiments/analysis/` when displayed.
-
-## Three references that must not be mixed
-
-- **H:** historical seed-42 manuscript characterization. Parkinsons is Intermediate;
-  Sonar is Hard. This remains the manuscript's canonical reference.
-- **U:** unified-environment seed-42 evaluation.
-- **F:** primary Block 3 five-seed aggregate. Sonar is Intermediate; Parkinsons is Hard.
-
-Block 8 publishes primary F summaries and separate H sensitivity summaries.
-Neither alternative inductor changes the canonical score or assignments.
-The historical archive used inside the original Block 3 comparison is separately
-identified in that report and is not silently substituted for manuscript H.
-
-## Layout and what is distributed
-
-| Location | Contents |
-|---|---|
-| `experiments/protocol/` | Reusable loaders, frozen runners/adapters, scoring, analysis, plotting and tests |
-| `experiments/configs/` | Frozen model, dataset, environment and schema metadata |
-| `experiments/splits/` | 85 saved benchmark CV collections: 17 datasets × five seeds |
-| `experiments/analysis/` | Curated small tables, PNG/PDF figures, provenance and publication manifests |
-| `experiments/*REPORT*.md`, `BLOCK*.md` | Methodology, scientific findings and historical implementation evidence |
-| `data/README.md` | Required input identities and acquisition limitations |
-| `experiments/repository_review/` | Exact staging recommendation, checks and caveats |
-
-Raw datasets, historical result archives, large fold-level intermediates,
-execution checkpoints, solver work inputs, logs, source checkouts and portable
-runtimes remain local and are ignored. Nothing was deleted or moved to prepare
-this review. A fresh clone can inspect published summaries after installing
-analysis dependencies; it **cannot reproduce the exact experiments from scratch
-without the separately archived inputs**. There is no verified public archive
-URL for all those inputs. See [data instructions](data/README.md).
-
-`published_checksums.json` lists the portable subset in each analysis directory.
-The display-only `published_analysis.load_outputs` verifies that subset. Original
-`output_checksums.json` manifests remain unchanged and may reference excluded
-local intermediate files. Original full-analysis loaders intentionally require
-the full archive; no checksum requirement was silently weakened.
-
-## Python environment
-
-The unified execution used Python 3.12.14 and the exact versions in
-`experiments/requirements.txt`, including scikit-learn 1.9.0 and wittgenstein 0.3.5.
-Use the existing `.venv` for this checkout; it has not been changed. For a new
-review environment, install the recorded requirements in a separate virtual
-environment using your Python interpreter:
-
-```powershell
+```sh
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r experiments/requirements.txt
+# Activate .venv using your platform's activation command.
+python -m pip install -r experiments/reproduction/requirements-numerical.txt
+python experiments/reproduction/reproduce.py --output reproduction-output --figures
+python experiments/reproduction/verify.py --output reproduction-output
+python experiments/reproduction/verify_splits.py
 ```
 
-These are setup instructions, not commands executed during cleanup. Package
-availability and a new installation were not tested. The frozen execution
-identity includes platform and executable path; moving the archive or changing
-versions can require a separately versioned run configuration. Do not edit an
-old frozen manifest to bypass an identity failure. Historical H used Python
-3.11.5, NumPy 1.23.5, pandas 2.3.3, SciPy 1.15.3 and scikit-learn 1.3.0;
-reviewing its saved results does not require recreating that environment.
+The reconstruction derives ranks, scores, stability counts, correlations and exact permutation tests from stored full-precision inputs. It does not train classifiers, run solvers or generate predictions. Choose a new output directory for each run; existing directories are rejected. `verify.py` compares the calculations with independently stored authoritative exports. `verify_splits.py` checks all 85 saved split archives and compares the 255 historical/unified seed-42 ordered partitions.
 
-## Reproduce analysis, not training
+## Characterizations
 
-Display published Block 8 tables:
+| Reference | Definition | Intended use |
+|---|---|---|
+| H | Historical seed-42 characterization | Historical evidence and explicitly identified retained analyses |
+| U | Unified seed-42 characterization from four DT/LR configurations | **Canonical numerical reference and default dataset selection** |
+| F | Five-seed aggregate: 7, 21, 42, 84, 123 | Complementary sensitivity analysis |
 
-```python
-from pathlib import Path
-from experiments.protocol.published_analysis import load_outputs
-tables = load_outputs(Path("experiments/analysis/block8-scientific-v1"))
-print(tables["stratum_paired_deltas"])
-```
+F averages configuration-level means and within-seed sample SDs before normalization and scoring. It is not an average of ranks, a label vote or a pooled 75-fold SD. H and U have identical ranks and strata but differ numerically. U and F exchange Parkinsons and Sonar at the Intermediate–Hard boundary.
 
-With the complete local record/prediction/source archive restored, regenerate
-Block 8 analysis in a new directory (never overwrite prior outputs):
+## Repository guide
 
-```powershell
-.\.venv\Scripts\python.exe -B -m experiments.protocol.block8_scientific --output experiments/analysis/block8-scientific-reproduction
-```
+| Location | Purpose |
+|---|---|
+| `experiments/reproduction/` | Portable numerical entry points, environment metadata, input documentation and manuscript artifact map |
+| `experiments/analysis/` | Verified full-precision summaries, reference outputs and approved figures; legacy directory names are retained for path compatibility |
+| `experiments/protocol/` | Original dataset loaders, model adapters, execution and analysis source |
+| `experiments/configs/` | Dataset identities, configurations and schemas |
+| `experiments/splits/` | Saved benchmark train/validation index arrays and metadata |
+| `data/README.md` | Exact dataset identities and acquisition limitations |
 
-Block 7 is already complete (10,500 successful fits); Block 8 has 5,100 successful
-fits. No new execution is needed to review either result. Original full fitting
-commands and authorization gates are retained in the corresponding reports.
-Some old scripts and tests are stage-specific snapshots, not current full-run
-entry points; consult the index before invoking them.
+Start with [REPRODUCIBILITY.md](REPRODUCIBILITY.md). The [manuscript artifact map](experiments/reproduction/manuscript_artifacts.csv) distinguishes genuine numerical reconstruction from archived outputs and unresolved dependencies. The [publication file manifest](experiments/reproduction/publication_files.csv) identifies the intended public subset; other local research files are not required by the quick start.
 
-## External tree solvers
+## Three levels of reproducibility
 
-MurTree: [authors' source](https://github.com/MurTree/murtree), commit
-`129e0466acf43f5b4759fba8222800ce40aa32a3`, C++14, portable Zig 0.13.0.
-Quant-BnB: [authors' source](https://github.com/mengxianglgal/Quant-BnB), commit
-`0a381a5bc6d689f66e5fca34a767da2c21918da0`, Julia 1.10.10, JSON 0.21.4.
-See [external setup](experiments/EXTERNAL_SOLVERS.md). Native runtimes and
-downloaded source trees are not redistributed. The original Quant-BnB checkout
-had no explicit license file, so obtain it from its authors rather than treating
-this repository as permission to redistribute it. No license for this project's
-code is inferred; the owner must choose publication licensing before release.
+1. **Numerical reconstruction:** U/F/H score calculations, weight/seed sensitivity, endpoints, chance correction, seed-42 cross-model statistics, five-seed cross-model sensitivity, regularization means and solver statistics can be reconstructed from the supplied compact inputs. Approved figure assets are preserved; validation plots are written separately.
+2. **Experimental re-execution:** original runner/adapters and saved benchmark partitions are retained. Exact curated datasets, frozen execution identities and external runtimes are additional requirements. A clean checkout alone does not support all experimental runs. The 20,400 unified fits, MAGIC study and depth-two solver experiment are expensive and are not executed by the quick start.
+3. **Historical provenance:** archived summaries and recovered environment metadata support historical numerical interpretation. A complete historical dependency lock was not recovered, and the historical runtime has not been independently recreated.
 
-## Git handoff
+## Data, environments and solvers
 
-Work remains on `clean`, uncommitted and unpushed. Review the explicit inclusion
-list and commands in `experiments/repository_review/HANDOFF.md`. Ignore rules do
-not untrack existing files: two already tracked record-checksum inventories and
-historical preservation metadata remain tracked. No automatic Git removal,
-staging, commit, push, merge or branch change was performed.
+The primary pool excludes Abalone, Arrhythmia and Bridges because their minimum class count is below five. Preserve the five-class Cleveland Heart Disease task and the six-class nominal Wine Quality Red task. Exact curated-file acquisition and redistribution permissions remain unresolved; raw data are not bundled. See [dataset instructions](data/README.md).
+
+[Historical metadata](experiments/reproduction/environments/historical_metadata.json), [unified evaluation metadata](experiments/reproduction/environments/unified_evaluation.json) and [analysis validation metadata](experiments/reproduction/environments/analysis_validation.json) describe distinct environments. The full recorded Python package specification is [experiments/requirements.txt](experiments/requirements.txt). MurTree requires C++14/Zig 0.13.0; Quant-BnB requires Julia 1.10.10. Neither is needed for numerical reconstruction. See [solver setup](experiments/EXTERNAL_SOLVERS.md).
+
+## Limitations, citation and licensing
+
+The isolated local publication-candidate workflow was tested with the existing analysis runtime, not a newly installed environment or an independent remote clone. Some historical figures remain archival rather than reproducible from the compact package. Full dataset acquisition and fresh-machine solver setup require additional work; details are in the artifact map.
+
+Cite the manuscript by its title above; no final DOI or publication status is asserted here. No project-wide license has been assigned by this preparation. The authors must settle the code license and permissions for retained third-party materials before release. External solver source and raw datasets are not redistributed. Files prepared locally are not claimed to be publicly uploaded.

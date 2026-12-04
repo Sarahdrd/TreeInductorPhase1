@@ -1,0 +1,15 @@
+2 4 6 8 10 12 14 16
+Canonical U difficulty rank (1 = easiest)
+2
+4
+6
+8
+10
+12
+14
+16Model-family difficulty rank (1 = easiest)
+Decision Tree: rho=0.953, p=3.28e-09, n=17
+Logistic Regression: rho=0.971, p=1.1e-10, n=17
+SVM-RBF: rho=0.951, p=4.79e-09, n=17
+RIPPER: rho=0.956, p=2.21e-09, n=17
+Perfect rank agreement
